@@ -100,9 +100,84 @@ def generate(a):
             if added>=need: break
         write(out,{"questions":result})
         print(t["subject"],t["topic"],"geradas:",added,"de",need,"(revisão jurídica pendente)")
+
+def classify(a):
+    """Local extraction/classification, only for authorized topics, with human confirmation.
+    Gabarito map must be transcribed from the matched definitive answer key.
+    No guesses about question numbers or annulments are accepted.
+    """
+    if not a.accept_api_cost: raise ValueError("Chamadas pagas exigem --accept-api-cost.")
+    if not a.authorized_material: raise ValueError("Confirme o direito de processar o material com --authorized-material.")
+    topics=validate_scope(a.scope)
+    if not topics: raise ValueError("O escopo não tem tópicos pendentes.")
+    meta=read(a.meta)
+    if meta.get("board") not in BOARDS or meta.get("year") not in (2024,2025,2026) or not all(isinstance(meta.get(x),str) and meta[x].strip() for x in ("exam","role","sourceDocument")):
+        raise ValueError("Metadados da prova incompletos: banca, ano de aplicação, cargo, concurso e documento exatos.")
+    keys=read(a.answers)
+    if not isinstance(keys,dict) or not keys: raise ValueError("Forneça um mapa JSON de número da questão para resposta definitiva (A-E, C/E conforme a prova, ou X para anulada).")
+    try:
+        import fitz
+    except ImportError:
+        raise ValueError("Instale PyMuPDF: python -m pip install pymupdf")
+    import re
+    doc=fitz.open(a.paper)
+    # Keep page-level text, not guessed item boundaries. Models classify only from these pages.
+    pages=[]
+    for i,page in enumerate(doc):
+        text=page.get_text("text",sort=False)
+        if text.strip(): pages.append({"page":i+1,"text":text})
+    if not pages: raise ValueError("PDF sem camada de texto; faça OCR local antes.")
+    allowed={(t["subject"],t["topic"],t["level"]):t["need"] for t in topics}
+    existing={(t["subject"],t["topic"],t["level"]):{normalize(x) for x in t.get("existing",[]) if isinstance(x,str)} for t in topics}
+    # Use small chunks and one overlapping page to recover items split across pages.
+    results=[]; seen=set()
+    for start in range(0,len(pages),3):
+        if not any(allowed.values()): break
+        block=pages[max(0,start-1):start+4]
+        active=[{"subject":k[0],"topic":k[1],"level":k[2],"need":v} for k,v in allowed.items() if v>0]
+        prompt=("Classifique apenas questões OBJETIVAS integralmente visíveis no material fornecido e pertinentes a um tópico exato autorizado. "
+          "Não crie questões, não reescreva o enunciado, não invente numeração. Se a questão exigir texto/contexto ausente, omita-a. "
+          "Transcreva literalmente o enunciado e alternativas da prova autorizada. Use options ['Certo','Errado'] para itens de julgamento. "
+          "Apenas números do gabarito definitivo fornecido; X significa anulada, omita. Não decida o gabarito por conhecimento próprio. "
+          "Use o número e a página reais e indique a classificação exata; se incerta, omita. Comentários próprios de IA, curtos, com referências conferíveis. "
+          "Responda JSON {questions:[{number,page,subject,topic,level,question,options,comments,memo,reference}]}."
+          "\nTópicos autorizados: "+json.dumps(active,ensure_ascii=False)
+          +"\nGabarito definitivo transcrito e conferido pelo usuário: "+json.dumps(keys,ensure_ascii=False)
+          +"\nPáginas: "+json.dumps(block,ensure_ascii=False))
+        raw=api_json(prompt)
+        for q in raw.get("questions",[]):
+            if not isinstance(q,dict): continue
+            n=str(q.get("number","")).strip(); key=str(keys.get(n,"")).strip().upper()
+            if not key or key in {"X","*","ANULADA","ANULADO"} or n in seen: continue
+            scope=(q.get("subject"),q.get("topic"),q.get("level"))
+            if not allowed.get(scope,0): continue
+            question=q.get("question"); opts=q.get("options"); comments=q.get("comments"); page=q.get("page")
+            if not isinstance(question,str) or not question.strip() or type(page)!=int or page not in {p["page"] for p in block}: continue
+            # Conservative literal evidence: normalized stem must be contained in a source chunk.
+            def evidence(x): return re.sub(r"\s+"," ",x).strip().casefold()
+            joined=evidence(" ".join(p["text"] for p in block))
+            if evidence(question) not in joined: continue
+            if not isinstance(opts,list) or len(opts) not in (2,4,5) or not all(isinstance(x,str) and x.strip() for x in opts): continue
+            if len(opts)==2 and [normalize(x) for x in opts]==["certo","errado"]:
+                correct={"C":0,"E":1}.get(key)
+            elif len(opts) in (4,5) and all(evidence(x) in joined for x in opts):
+                correct=ord(key)-65 if len(key)==1 and key in "ABCDE" else None
+            else: continue
+            if correct is None or not 0<=correct<len(opts): continue
+            if not isinstance(comments,list) or len(comments)!=len(opts) or not all(isinstance(x,str) and x.strip() for x in comments): continue
+            if normalize(question) in existing[scope]: continue
+            seen.add(n); existing[scope].add(normalize(question)); allowed[scope]-=1
+            reference=str(q.get("reference",""))
+            results.append({"subject":scope[0],"topic":scope[1],"level":scope[2],"question":question,"options":opts,"correct":correct,"comments":comments,"memo":"Comentários de IA; conferir classificação e transcrição. "+str(q.get("memo","")),"reference":reference,"origin":{"kind":"official","board":meta["board"],"year":meta["year"],"role":meta["role"],"exam":meta["exam"],"questionNumber":n,"sourceURL":meta.get("sourceURL",""),"sourceDocument":meta["sourceDocument"]+" / página "+str(page),"reviewed":False,"reference":reference}})
+        write(a.out,{"questions":results})
+        print("Candidatas para revisão:",len(results))
+    write(a.out,{"questions":results})
+    print("Conferir TODOS os registros antes da importação. Nenhum item anulado incluído deliberadamente.")
+
 def main():
     p=argparse.ArgumentParser(description=__doc__); sub=p.add_subparsers(dest="action",required=True)
     c=sub.add_parser("collect");c.add_argument("--sources",default="fontes-provas.json");c.add_argument("--out",default="provas-locais");c.add_argument("--board",choices=sorted(BOARDS));c.add_argument("--id");c.set_defaults(fn=collect)
     g=sub.add_parser("generate");g.add_argument("--scope",required=True);g.add_argument("--out",default="questoes-ia-revisar.json");g.add_argument("--max-topics",type=int,default=1,choices=range(1,21));g.add_argument("--accept-api-cost",action="store_true");g.set_defaults(fn=generate)
+    x=sub.add_parser("classify");x.add_argument("--scope",required=True);x.add_argument("--paper",required=True);x.add_argument("--meta",required=True);x.add_argument("--answers",required=True);x.add_argument("--out",default="questoes-oficiais-revisar.json");x.add_argument("--accept-api-cost",action="store_true");x.add_argument("--authorized-material",action="store_true");x.set_defaults(fn=classify)
     a=p.parse_args();a.fn(a)
 if __name__=="__main__": main()
