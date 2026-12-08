@@ -1,0 +1,73 @@
+{
+  "sources": [
+    {
+      "id": "fgv-pcmg-2025",
+      "board": "FGV",
+      "year": 2025,
+      "exam": "PC-MG — Edital 01/2024",
+      "role": "Delegado de Polícia Substituto",
+      "page": "https://conhecimento.fgv.br/concursos/pcmg24/01",
+      "paper": "https://conhecimento.fgv.br/sites/default/files/concursos/delegado-de-policia-substitutocns101-tipo-1.pdf",
+      "key": "https://conhecimento.fgv.br/sites/default/files/concursos/gabaritodefinitivo_pcgmpdelegado.pdf",
+      "note": "Caderno tipo 1 e gabarito definitivo publicados em 2025. Conferir ano e tipo no documento."
+    },
+    {
+      "id": "fgv-pcpi",
+      "board": "FGV",
+      "year": null,
+      "exam": "PC-PI — Edital 01/2025",
+      "role": "Delegado de Polícia Civil",
+      "page": "https://conhecimento.fgv.br/concursos/pcpi25/1",
+      "paper": "https://conhecimento.fgv.br/sites/default/files/concursos/delegado-de-policia-cns100-tipo-1.pdf",
+      "key": "https://conhecimento.fgv.br/sites/default/files/concursos/pcpi-delegado-gabarito-definitivo.pdf",
+      "note": "Caderno tipo 1. Portal publicou em 2026, mas cabeçalho do gabarito indica 2025. Ano de aplicação precisa de confirmação antes da importação."
+    },
+    {
+      "id": "cebraspe-pcce-2025",
+      "board": "CESPE/Cebraspe",
+      "year": 2025,
+      "exam": "PC-CE — Edital 01/2025",
+      "role": "Delegado de Polícia Civil",
+      "page": "https://www.cebraspe.org.br/concursos/pc_ce_25_delegado",
+      "paper": "https://cdn.cebraspe.org.br/concursos/pc_ce_25_delegado/arquivos/084_PC_CE_001_01.pdf",
+      "key": "https://cdn.cebraspe.org.br/concursos/pc_ce_25_delegado/arquivos/Gab_Definitivo_084_PC_CE_001_01.pdf",
+      "note": "Caderno e gabarito definitivo com código correspondente 084_PC_CE_001_01. Verificar itens anulados."
+    },
+    {
+      "id": "fcc-trt6-2025",
+      "board": "FCC",
+      "year": 2025,
+      "exam": "TRT-6 — concurso de servidores",
+      "role": "Analista e Técnico Judiciário (confirmar especialidade)",
+      "page": "https://www.concursosfcc.com.br/concursos/trt6r124/index.html",
+      "note": "Prova aplicada em 16/02/2025. Caderno e gabarito não localizados nesta consulta pública; acesso pelo portal da banca quando disponível."
+    },
+    {
+      "id": "fgv-pmerj-2024",
+      "board": "FGV",
+      "year": 2024,
+      "exam": "PMERJ — Curso de Formação de Oficiais",
+      "role": "Oficial",
+      "page": "https://conhecimento.fgv.br/concursos/pmerj24/oficiais",
+      "note": "Página oficial com gabarito definitivo; confirmar o ano de aplicação e o caderno antes de importar."
+    },
+    {
+      "id": "fgv-pcpr-2026",
+      "board": "FGV",
+      "year": 2026,
+      "exam": "Polícia Civil do Paraná",
+      "role": "Delegado, Agente de Polícia Judiciária e Papiloscopista (selecionar cargo)",
+      "page": "https://conhecimento.fgv.br/concursos/pcpr26",
+      "note": "Página oficial com gabarito definitivo; selecionar caderno e cargo correspondentes."
+    },
+    {
+      "id": "cebraspe-pf-2025",
+      "board": "CESPE/Cebraspe",
+      "year": 2025,
+      "exam": "Polícia Federal — Edital 01/2025",
+      "role": "Cargos policiais (selecionar cargo)",
+      "page": "https://www.cebraspe.org.br/concursos/pf_25",
+      "note": "Portal oficial. Cadernos e gabaritos devem ser associados pelo código e cargo; não vinculados automaticamente."
+    }
+  ]
+}
