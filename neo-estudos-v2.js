@@ -142,6 +142,7 @@ function prerequisite(e){let d=qcDisc(e.subject),l=taskLevel(e);if(!d)return nul
 const originalAgendaStudy=startAgendaStudy;
 startAgendaStudy=function(e){
  if(!e)return;
+ if(e.date<todayKey()&&!e.archived&&requiresWork(e)&&!scheduled){let id=e.id;runReflow(true);e=agendaEntries.find(x=>x.id===id)||e}
  if(e.archived){let target=agendaEntries.filter(x=>activeEntry(x)&&taskKey(x)===taskKey(e)&&requiresWork(x)).sort((a,b)=>a.date.localeCompare(b.date))[0];if(target){chooseDate(target.date);go('agenda');showAgendaMessage('Sessão histórica. A continuação está programada para '+labelDate(target.date)+'.');return}showAgendaMessage('Este registro faz parte do histórico.');return}
  if(e.date>todayKey()&&requiresWork(e)){chooseDate(e.date);go('agenda');showAgendaMessage('Esta sessão está programada para '+labelDate(e.date)+'. Conclua a missão do dia atual primeiro.');return}
  let earlier=requiresWork(e)?prerequisite(e):null;if(earlier){let target=agendaEntries.filter(x=>activeEntry(x)&&topicKey(x.subject,x.topic)===topicKey(e.subject,earlier.label)&&taskLevel(x)===taskLevel(e)&&requiresWork(x)).sort((a,b)=>a.date.localeCompare(b.date))[0];if(target)chooseDate(target.date);go('agenda');showAgendaMessage('Trilha bloqueada. Antes de avançar, conclua '+earlier.n+' · '+earlier.label+'.');return}
@@ -157,7 +158,7 @@ entryHTML=function(e,compact=false){
  if(e.done&&!e.external&&progress(e)>=e.count)html=html.replace('class="agenda-item ','class="agenda-item complete-entry ');
  return html.replace('<div class="actions">',extra+'<div class="actions">')
 };
-document.addEventListener('click',ev=>{let b=ev.target.closest('[data-agenda-action]');if(!b)return;let e=agendaEntries.find(x=>x.id===b.dataset.id);if(!e)return;let a=b.dataset.agendaAction;if(e.archived&&a!=='start'){ev.stopImmediatePropagation();showAgendaMessage('O histórico de estudos não pode ser alterado.');return}if(a==='done'&&qcDisc(e.subject)&&actualRemaining(e)>0){ev.stopImmediatePropagation();showAgendaMessage('Conclua as questões pendentes para avançar. Não é possível marcar este tópico como estudado manualmente.');return}},true);
+document.addEventListener('click',ev=>{let b=ev.target.closest('[data-agenda-action]');if(!b)return;let e=agendaEntries.find(x=>x.id===b.dataset.id);if(!e)return;let a=b.dataset.agendaAction;if((e.archived||e.date<todayKey())&&a!=='start'){ev.stopImmediatePropagation();showAgendaMessage('O histórico de estudos não pode ser alterado.');return}if(a==='done'&&qcDisc(e.subject)&&actualRemaining(e)>0){ev.stopImmediatePropagation();showAgendaMessage('Conclua as questões pendentes para avançar. Não é possível marcar este tópico como estudado manualmente.');return}},true);
 const prevDraw=drawAgenda;
 drawAgenda=function(){prevDraw();for(let b of $('agendaGrid').querySelectorAll('[data-date]')){let m=dayScore(b.dataset.date);if(m.medal==='gold')b.classList.add('day-all-green')} };
 function renderTrail(){let select=$('trailSubject');if(!select.value&&pref.subjects.length)select.value=pref.subjects[0];let d=qcDisc(select.value)||qcCatalog[0];if(!d)return;let l=$('trailLevel').value||'Fácil',search=norm($('trailSearch').value),state=$('trailState').value,all=d.topics.map(t=>({t,m:mastery(d.name,t.label,l)})),first=all.findIndex(x=>x.m.n<15),total=all.length*15,done=all.reduce((n,x)=>n+x.m.n,0),completed=all.filter(x=>x.m.n>=15).length;
@@ -166,10 +167,11 @@ function renderTrail(){let select=$('trailSubject');if(!select.value&&pref.subje
 $('trailSubject').replaceChildren(...qcCatalog.map(d=>new Option(d.name,d.name)));$('trailSubject').value=pref.subjects[0]||qcCatalog[0]?.name||'';for(let id of ['trailSubject','trailLevel','trailState'])$(id).onchange=renderTrail;$('trailSearch').oninput=renderTrail;
 $('reflowNow').onclick=()=>{config();runReflow(true);refresh();drawAgendaSummary()};
 const originalRefresh=refresh;refresh=function(){originalRefresh();if($('trail').classList.contains('active'))renderTrail()};
-const previousGo=go;go=function(k){if(!scheduled&&!reviewRun)runReflow();previousGo(k);if(k==='trail')renderTrail()};
+const previousGo=go;go=function(k){if(k!=='study'&&scheduled&&document.getElementById('study').classList.contains('active')){timerStop();scheduled=null;scheduledBank=null;reviewRun=null;reviewDate=null;reviewEnd=0;qi=0;$('difficulty').disabled=false;$('agendaStudyInfo').hidden=true;paintReviewClock();load()}if(!scheduled&&!reviewRun)runReflow();previousGo(k);if(k==='trail')renderTrail()};
+const beforeDayAnswer=answer;answer=function(i){if(scheduled&&!reviewRun&&scheduled.date<todayKey()&&document.getElementById('study').classList.contains('active')){go('agenda');runReflow(true);chooseDate(todayKey());showAgendaMessage('Novo dia: sua sessão anterior foi reagendada. Abra a continuação para manter o histórico correto.');return}beforeDayAnswer(i)};
 let visibleDay=todayKey();setInterval(()=>{let k=todayKey();if(k!==visibleDay&&!scheduled&&!reviewRun){visibleDay=k;runReflow(true);refresh();drawAgendaSummary()}},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!scheduled&&!reviewRun){runReflow();refresh();drawAgendaSummary()}});
 runReflow(true);
 
-refresh();
+refresh();drawAgendaSummary();
 })();
