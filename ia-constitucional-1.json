@@ -1,0 +1,409 @@
+{
+  "questions": [
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "Qual função central exerce uma Constituição?",
+      "options": [
+        "Organizar e limitar o poder estatal",
+        "Fixar preços de todos os produtos",
+        "Substituir toda legislação ordinária",
+        "Resolver individualmente cada litígio"
+      ],
+      "correct": 0,
+      "comments": [
+        "Estrutura o Estado e limita o poder.",
+        "Não é sua função central.",
+        "Leis ordinárias continuam necessárias.",
+        "Litígios são resolvidos pelos órgãos competentes."
+      ],
+      "memo": "Organização e limitação do poder.",
+      "reference": "CF/88, arts. 1º, 2º e 5º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, arts. 1º, 2º e 5º"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "Qual característica define uma Constituição escrita?",
+      "options": [
+        "Ausência de texto normativo",
+        "Predominância de um documento constitucional formal",
+        "Impossibilidade de alteração",
+        "Inexistência de direitos fundamentais"
+      ],
+      "correct": 1,
+      "comments": [
+        "A Constituição escrita possui texto.",
+        "A forma escrita caracteriza-se pela formalização textual.",
+        "Pode admitir emendas.",
+        "Direitos fundamentais podem constar do documento."
+      ],
+      "memo": "Escrita = texto constitucional formal.",
+      "reference": "CF/88, texto constitucional; classificação doutrinária",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, texto constitucional; classificação doutrinária"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "A Constituição brasileira de 1988 foi promulgada ou outorgada?",
+      "options": [
+        "Outorgada pelo Executivo",
+        "Outorgada pelo Judiciário",
+        "Promulgada por Assembleia Constituinte",
+        "Concedida por decreto municipal"
+      ],
+      "correct": 2,
+      "comments": [
+        "Não foi imposta pelo Executivo.",
+        "Não foi outorgada pelo Judiciário.",
+        "Foi promulgada pela Assembleia Nacional Constituinte.",
+        "Municípios não promulgam a Constituição federal."
+      ],
+      "memo": "1988: Constituição promulgada.",
+      "reference": "CF/88, preâmbulo",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, preâmbulo"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "A rigidez constitucional decorre principalmente de quê?",
+      "options": [
+        "Ausência de emendas",
+        "Elaboração exclusiva pelo Judiciário",
+        "Igualdade do rito com leis ordinárias",
+        "Procedimento de alteração mais exigente"
+      ],
+      "correct": 3,
+      "comments": [
+        "Rigidez não significa imutabilidade.",
+        "Não decorre de autoria judicial.",
+        "Rito igual caracteriza flexibilidade.",
+        "A alteração constitucional exige procedimento especial."
+      ],
+      "memo": "Rigidez = alteração mais difícil.",
+      "reference": "CF/88, art. 60, § 2º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, art. 60, § 2º"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "Como é classificada a Constituição de 1988 quanto à extensão?",
+      "options": [
+        "Analítica",
+        "Sintética",
+        "Não escrita",
+        "Costumeira"
+      ],
+      "correct": 0,
+      "comments": [
+        "Disciplina numerosas matérias em detalhe.",
+        "Sintética é mais concisa.",
+        "Possui texto escrito.",
+        "Não se baseia predominantemente em costumes."
+      ],
+      "memo": "Analítica = texto abrangente.",
+      "reference": "CF/88, estrutura do texto; classificação doutrinária",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, estrutura do texto; classificação doutrinária"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "Qual ideia expressa a supremacia constitucional?",
+      "options": [
+        "Leis prevalecem sempre sobre a Constituição",
+        "Normas inferiores devem respeitar a Constituição",
+        "Decretos podem revogar a Constituição",
+        "Todo ato administrativo possui hierarquia constitucional"
+      ],
+      "correct": 1,
+      "comments": [
+        "A lei deve ser compatível com a Constituição.",
+        "Expressa a posição superior da Constituição.",
+        "Decretos não revogam a Constituição.",
+        "Atos administrativos são infraconstitucionais."
+      ],
+      "memo": "Constituição no topo do ordenamento.",
+      "reference": "CF/88, arts. 97 e 102",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, arts. 97 e 102"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "Qual elemento caracteriza uma Constituição material?",
+      "options": [
+        "Apenas a numeração dos artigos",
+        "Somente a forma de publicação",
+        "Conteúdo referente à organização estatal e ao poder",
+        "Exclusivamente normas tributárias"
+      ],
+      "correct": 2,
+      "comments": [
+        "Numeração não define conteúdo material.",
+        "Publicação diz respeito à forma.",
+        "A matéria constitucional é o elemento decisivo.",
+        "Não se restringe à tributação."
+      ],
+      "memo": "Material = conteúdo constitucional.",
+      "reference": "Classificação doutrinária; CF/88, arts. 1º a 5º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "Classificação doutrinária; CF/88, arts. 1º a 5º"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "No sentido formal, o que identifica uma norma constitucional?",
+      "options": [
+        "O assunto ser sempre penal",
+        "A norma ser antiga",
+        "A aprovação por qualquer autoridade",
+        "Sua integração ao texto constitucional segundo a forma própria"
+      ],
+      "correct": 3,
+      "comments": [
+        "A matéria penal não é requisito.",
+        "Antiguidade não define hierarquia.",
+        "A autoridade deve observar competência e procedimento.",
+        "A forma constitucional é o critério."
+      ],
+      "memo": "Formal = posição e forma constitucional.",
+      "reference": "CF/88, art. 60; classificação doutrinária",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, art. 60; classificação doutrinária"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "O que distingue uma Constituição flexível?",
+      "options": [
+        "Alteração pelo procedimento legislativo ordinário",
+        "Proibição absoluta de alteração",
+        "Existência obrigatória de cláusulas pétreas",
+        "Ausência de qualquer norma jurídica"
+      ],
+      "correct": 0,
+      "comments": [
+        "O procedimento comum é a característica da flexibilidade.",
+        "Imutabilidade não é flexibilidade.",
+        "Cláusulas pétreas não definem flexibilidade.",
+        "Continua sendo norma jurídica."
+      ],
+      "memo": "Flexível = rito comum.",
+      "reference": "Classificação doutrinária; contraste com CF/88, art. 60",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "Classificação doutrinária; contraste com CF/88, art. 60"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "Qual objetivo está associado ao constitucionalismo?",
+      "options": [
+        "Concentrar poder sem limites",
+        "Submeter o poder a normas e garantias",
+        "Eliminar direitos individuais",
+        "Dispensar organização estatal"
+      ],
+      "correct": 1,
+      "comments": [
+        "Contraria a limitação do poder.",
+        "É um objetivo central do constitucionalismo.",
+        "A proteção de direitos é relevante.",
+        "A organização estatal permanece necessária."
+      ],
+      "memo": "Constitucionalismo = limitação do poder.",
+      "reference": "CF/88, arts. 2º e 5º; doutrina constitucional",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, arts. 2º e 5º; doutrina constitucional"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "Qual órgão exerce a função de guarda da Constituição no Brasil?",
+      "options": [
+        "Banco Central",
+        "Tribunal de Contas da União",
+        "Supremo Tribunal Federal",
+        "Conselho Nacional de Justiça"
+      ],
+      "correct": 2,
+      "comments": [
+        "Exerce funções monetárias e regulatórias.",
+        "Exerce controle externo nos termos constitucionais.",
+        "A guarda da Constituição compete precipuamente ao STF.",
+        "O CNJ exerce atribuições administrativas e disciplinares."
+      ],
+      "memo": "STF: guarda da Constituição.",
+      "reference": "CF/88, art. 102, caput",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, art. 102, caput"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "Em regra, o que pode modificar formalmente o texto da CF/88?",
+      "options": [
+        "Portaria",
+        "Decreto regulamentar",
+        "Lei ordinária",
+        "Emenda constitucional"
+      ],
+      "correct": 3,
+      "comments": [
+        "Portaria é ato infraconstitucional.",
+        "Decreto não modifica a Constituição.",
+        "Lei ordinária não altera o texto constitucional.",
+        "A emenda observa o procedimento do art. 60."
+      ],
+      "memo": "Alteração formal: emenda.",
+      "reference": "CF/88, art. 60",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, art. 60"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "Qual poder institui uma nova ordem constitucional?",
+      "options": [
+        "Poder constituinte originário",
+        "Poder regulamentar",
+        "Poder de polícia",
+        "Poder hierárquico"
+      ],
+      "correct": 0,
+      "comments": [
+        "Cria uma nova ordem constitucional.",
+        "Regulamenta normas nos limites legais.",
+        "Condiciona atividades nos termos legais.",
+        "Organiza relações administrativas."
+      ],
+      "memo": "Originário = nova Constituição.",
+      "reference": "Doutrina do poder constituinte; CF/88, preâmbulo",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "Doutrina do poder constituinte; CF/88, preâmbulo"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "O que significa mutação constitucional?",
+      "options": [
+        "Revogação de toda a Constituição",
+        "Mudança de interpretação sem alteração formal do texto",
+        "Conversão de decreto em emenda",
+        "Supressão automática de direitos"
+      ],
+      "correct": 1,
+      "comments": [
+        "Não extingue necessariamente a ordem constitucional.",
+        "A mudança ocorre no sentido interpretativo da norma.",
+        "Não é procedimento de transformação de decretos.",
+        "Não implica supressão automática."
+      ],
+      "memo": "Mutação = mudança de sentido, não de texto.",
+      "reference": "Doutrina constitucional; distinguir do procedimento do art. 60 da CF/88",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "Doutrina constitucional; distinguir do procedimento do art. 60 da CF/88"
+      }
+    },
+    {
+      "subject": "Direito Constitucional",
+      "topic": "Teoria da Constituição",
+      "level": "Fácil",
+      "question": "Qual princípio orienta a divisão funcional do poder na CF/88?",
+      "options": [
+        "Subordinação do Judiciário ao Executivo",
+        "Poder único e ilimitado",
+        "Independência e harmonia entre os Poderes",
+        "Extinção do Legislativo"
+      ],
+      "correct": 2,
+      "comments": [
+        "Os Poderes são independentes e harmônicos.",
+        "A Constituição estabelece separação de Poderes.",
+        "É a fórmula expressa no art. 2º.",
+        "O Legislativo integra os Poderes da União."
+      ],
+      "memo": "Independentes e harmônicos.",
+      "reference": "CF/88, art. 2º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, art. 2º"
+      }
+    }
+  ]
+}
