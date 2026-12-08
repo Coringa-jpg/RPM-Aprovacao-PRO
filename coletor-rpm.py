@@ -79,13 +79,14 @@ def generate(a):
         need=max(0,t["need"]-len(seen-existing))
         if not need: continue
         prompt=("Produza JSON {questions:[...]} com "+str(need)+" questões originais em português, sem copiar provas. "
-                "Não invente jurisprudência nem dispositivos. Use referências jurídicas que possam ser conferidas. "
+                "Não invente jurisprudência nem dispositivos. Consulte fontes jurídicas oficiais vigentes, confira gabarito, cada alternativa e comentário, e indique artigo/norma ou julgado preciso. Descarte qualquer questão cuja correção, vigência ou referência não puder ser confirmada. "
                 "Nível fácil: enunciado curto, quatro opções curtas, comentário breve por alternativa. "
                 "Cada objeto: question, options (4), correct (índice 0 a 3), comments (4), memo, reference. "
-                "Se não tiver segurança jurídica, omita a questão. Assunto exato, sem misturar tópicos. "
+                "Se não tiver segurança jurídica, omita a questão. Assunto exato, sem misturar tópicos. O resultado será submetido a auditoria independente antes de entrar no banco. "
                 "Escopo e enunciados a evitar: "+json.dumps({**t,"need":need,"existing":list(seen|existing)},ensure_ascii=False))
         raw=api_json(prompt)
         added=0
+        candidates=[]
         for q in raw.get("questions",[]):
             if not isinstance(q,dict) or not all(isinstance(q.get(k),str) and q[k].strip() for k in ("question","reference")): continue
             opts=q.get("options"); comments=q.get("comments"); correct=q.get("correct")
@@ -95,11 +96,26 @@ def generate(a):
             k=normalize(q["question"])
             if k in seen or k in existing: continue
             seen.add(k)
-            result.append({**{z:t[z] for z in ("subject","topic","level")},**{z:q[z] for z in ("question","options","correct","comments","reference")},"memo":str(q.get("memo","")),"origin":{"kind":"ai","model":os.environ["OPENAI_MODEL"],"reference":q["reference"],"reviewed":False}})
+            candidates.append({**{z:t[z] for z in ("subject","topic","level")},**{z:q[z] for z in ("question","options","correct","comments","reference")},"memo":str(q.get("memo","")),"origin":{"kind":"ai","model":os.environ["OPENAI_MODEL"],"reference":q["reference"],"reviewed":False}})
             added+=1
             if added>=need: break
-        write(out,{"questions":result})
-        print(t["subject"],t["topic"],"geradas:",added,"de",need,"(revisão jurídica pendente)")
+        # Separate auditor resolves the answer without seeing the proposed key and searches official sources.
+        import runpy
+        auditor=runpy.run_path(str(pathlib.Path(__file__).with_name("verificador-rpm.py")))
+        if candidates:
+            write(out.with_name(out.stem+"-pendentes.json"),{"questions":candidates})
+            audit=auditor["audit_batch"](candidates)
+            passed=[]
+            for item in audit["approved"]:
+                q=candidates[item["index"]]
+                q["origin"]["audit"]=item["audit"]
+                result.append(q)
+                passed.append(item["index"])
+            write(out,{"questions":result})
+            write(out.with_name(out.stem+"-pendentes.json"),{"questions":[q for i,q in enumerate(candidates) if i not in passed]})
+            print(t["subject"],t["topic"],"aprovadas automaticamente:",len(passed),"de",need,"; pendentes:",len(candidates)-len(passed))
+        else:
+            print(t["subject"],t["topic"],"nenhuma candidata válida")
 
 def classify(a):
     """Local extraction/classification, only for authorized topics, with human confirmation.
