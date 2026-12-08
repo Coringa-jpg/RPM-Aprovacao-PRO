@@ -67,7 +67,7 @@ function renderMonthControls(){ $('planSearch').value='';$('planDays').innerHTML
 function config(){pref.days=[...$('planDays').querySelectorAll('input:checked')].map(x=>Number(x.value));pref.review=Number($('planReviewDay').value);pref.minutes=Math.max(5,Math.min(120,Number($('planMinutes').value)||25));pref.time=$('planTime').value||'19:00';pref.perDay=Math.min(3,Math.max(1,Number($('planPerDay').value)||3));for(let day of Object.keys(pref.weekdays))pref.weekdays[day]=pref.weekdays[day].slice(0,pref.perDay);saveMonth()}
 function changeMonthControls(){let key=monthID();if(key===displayedMonth)return;saveMonth();let prev=pref;displayedMonth=key;pref=normalizePref(monthPrefs[key]||{...defaultPref(),days:prev.days,review:prev.review,minutes:prev.minutes,time:prev.time,perDay:prev.perDay});renderMonthControls()}
 $('planSearch').oninput=renderChoices;for(let id of ['planMinutes','planTime','planPerDay','planReviewDay'])$(id).onchange=()=>{config();renderWeekdayChoices();renderSelection();drawAgenda()};
-function nextTopic(d,entries=agendaEntries){for(let l of L){for(let t of d.topics){let m=mastery(d.name,t.label,l);if(m.n>=15)continue;if(L.indexOf(l)>L.indexOf(unlocked(d.name,t.label)))continue;if(entries.some(e=>topicKey(e.subject,e.topic)===topicKey(d.name,t.label)&&!e.done&&resolveLevel(e)===l))continue;return {t,l}}}return null}
+function nextTopic(d,entries=agendaEntries){for(let l of L){for(let t of d.topics){let m=mastery(d.name,t.label,l);if(m.n>=15)continue;if(L.indexOf(l)>L.indexOf(unlocked(d.name,t.label)))continue;if(entries.some(e=>!e.archived&&topicKey(e.subject,e.topic)===topicKey(d.name,t.label)&&(!e.done||e.external)&&resolveLevel(e)===l))continue;return {t,l}}}return null}
 function planDates(one){if(one)return [chosen];let dates=[],d=new Date(month.getFullYear(),month.getMonth(),1);while(d.getMonth()===month.getMonth()){let k=dateKey(d);if(k>=todayKey()&&pref.days.includes(d.getDay())&&d.getDay()!==pref.review)dates.push(k);d.setDate(d.getDate()+1)}return dates}
 function orderedSubjects(k,ordinal,p){let fixed=(p.weekdays[fromKey(k).getDay()]||[]).filter(n=>p.subjects.includes(n));if(fixed.length)return fixed.slice(0,p.perDay);let all=p.subjects,n=all.length;if(!n)return [];let offset=(ordinal*p.perDay)%n;return [...all.slice(offset),...all.slice(0,offset)]}
 function slotTime(entries,k,p){let [h,m]=p.time.split(':').map(Number),at=h*60+m;let intervals=entries.filter(e=>e.date===k).map(e=>{let [h,m]=e.time.split(':').map(Number);let start=h*60+m;return [start,start+Number(e.minutes)+5]}).sort((a,b)=>a[0]-b[0]);for(let [a,b] of intervals){if(at+p.minutes+5<=a)break;if(at<b&&at+p.minutes+5>a)at=b}return at+p.minutes<=1440?String(Math.floor(at/60)).padStart(2,'0')+':'+String(at%60).padStart(2,'0'):null}
@@ -84,11 +84,92 @@ function drawReport(){let [a,b]=reportRange(),j=journal.filter(x=>x.date>=a&&x.d
 $('reportPeriod').onchange=drawReport;$('reportDate').value=todayKey();$('reportDate').onchange=drawReport;$('progressFilter').onchange=progressBars;$('progressTopicSearch').oninput=progressBars;for(let d of qcCatalog)$('progressFilter').append(new Option(d.name,d.name));
 function download(name,text,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type}));a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 $('reportCSV').onclick=()=>{let rows=drawReport(),quote=v=>'"'+String(v).replace(/"/g,'""')+'"';download('rpm-relatorio.csv','\uFEFF'+[['Disciplina','Assunto','Nível','Novas','Revisões','Acertos','Segundos'],...rows.map(x=>[x.subject,x.topic,x.level,x.study,x.review,x.correct,x.seconds])].map(r=>r.map(quote).join(';')).join('\n'),'text/csv;charset=utf-8')};
-$('backupJournal').onclick=()=>download('rpm-backup.json',JSON.stringify({agenda:agendaEntries,journal,questions:imported,preferences:pref,monthlyPlans:monthPrefs},null,2),'application/json');
+$('backupJournal').onclick=()=>download('rpm-backup.json',JSON.stringify({agenda:agendaEntries,journal,questions:imported,preferences:pref,monthlyPlans:monthPrefs,reflow:flowState},null,2),'application/json');
 $('jsonTemplate').onclick=()=>download('modelo-questoes.json',JSON.stringify([{subject:'Direito Administrativo',topic:'Atos administrativos',level:'Fácil',question:'Qual motivo fundamenta a anulação de um ato?',options:['Ilegalidade','Conveniência'],correct:0,comments:['Anulação decorre de ilegalidade.','Conveniência relaciona-se à revogação.'],memo:'Anulação = ilegalidade.'}],null,2),'application/json');
 $('jsonQuestions').onchange=async()=>{let f=$('jsonQuestions').files[0];if(!f)return;try{let raw=JSON.parse(await f.text()),a=Array.isArray(raw)?raw:raw.questions;if(!Array.isArray(a))throw Error('Use um vetor de questões JSON.');let next=imported.slice(),seen=new Set(next.map(x=>qKey(x.subject,x.topic,x.level,rowQ(x)))),added=0,bad=0,dup=0;for(let x of a){if(!x||!['subject','topic','question'].every(k=>typeof x[k]==='string'&&x[k].trim())||!L.includes(x.level)||!Array.isArray(x.options)||x.options.length<2||!x.options.every(y=>typeof y==='string'&&y.trim())||!Number.isInteger(x.correct)||x.correct<0||x.correct>=x.options.length||!Array.isArray(x.comments)||x.comments.length!==x.options.length||!x.comments.every(y=>typeof y==='string'&&y.trim())){bad++;continue}let o={subject:discipline(x.subject),topic:canonical(x.subject,x.topic),level:x.level,question:x.question,options:x.options,correct:x.correct,comments:x.comments,memo:typeof x.memo==='string'?x.memo:''},id=qKey(o.subject,o.topic,o.level,rowQ(o));if(seen.has(id)){dup++;continue}seen.add(id);next.push(o);added++}if(write(bankKey,next)){imported=next;$('jsonStatus').textContent=added+' importadas · '+dup+' duplicadas · '+bad+' inválidas. Total: '+imported.length;refresh()}}catch(e){$('jsonStatus').textContent='Não importado: '+e.message}};
 function zoom(v){v=Math.max(80,Math.min(135,Number(v)||90));document.documentElement.style.setProperty('--rpm-scale',v/100);document.body.style.zoom=String(v/100);$('zoomRange').value=v;$('zoomValue').textContent=v+'%';try{localStorage.setItem('rpmNeoZoom',String(v))}catch{}}$('zoomRange').oninput=()=>zoom($('zoomRange').value);$('zoomReset').onclick=()=>zoom(100);zoom(read('rpmNeoZoom',90));
 function refresh(){drawAgenda();progressBars();drawReport();showReview();let ids=new Set(imported.map(x=>qKey(x.subject,x.topic,x.level,rowQ(x))));for(let l of L)for(let q of banks[l])ids.add(qKey('Direito Administrativo',q[0],l,q));$('bankReal').textContent=ids.size;$('reviewReal').textContent=reviewQueue(todayKey()).length;$('homeCount').textContent=journal.length+' respostas registradas';$('homeAcc').textContent=journal.length?Math.round(journal.filter(x=>x.correct).length/journal.length*100)+'%':'—';}
 let originalGo=go;go=function(k){originalGo(k);if(k==='report')drawReport();if(k==='review')showReview();if(k==='agenda')drawAgenda();if(k==='home')refresh()};
+
+/* NEO 3: immutable daily history, carry-over and prerequisite gate */
+const reflowKey='rpmNeoReflowV3';
+let flowState=read(reflowKey,{last:''});if(!flowState||typeof flowState!=='object')flowState={last:''};
+const taskLevel=e=>L.includes(e.level)?e.level:(e.lockedLevel||resolveLevel(e));
+const taskKey=e=>topicKey(e.subject,e.topic)+'|'+taskLevel(e);
+function actualRemaining(e){let l=taskLevel(e),d=qcDisc(e.subject);if(!d)return Math.max(0,Number(e.count)-progress(e));return Math.max(0,15-mastery(e.subject,e.topic,l).n)}
+function activeEntry(e){return !e.archived&&!e.cancelled}
+function requiresWork(e){return activeEntry(e)&&actualRemaining(e)>0}
+function configForDate(k){let m=k.slice(0,7),keys=Object.keys(monthPrefs).filter(x=>x<=m).sort();return normalizePref(monthPrefs[m]||monthPrefs[keys[keys.length-1]]||pref)}
+function topicOrder(e){let d=qcDisc(e.subject),i=d?.topics.findIndex(t=>topicKey(d.name,t.label)===topicKey(e.subject,e.topic))??-1;return i<0?100000:i}
+function compareTasks(a,b){return L.indexOf(taskLevel(a))-L.indexOf(taskLevel(b))||topicOrder(a)-topicOrder(b)||a.date.localeCompare(b.date)||a.time.localeCompare(b.time)}
+function planCarry(entries,today,configs,makeId){
+ let past=entries.filter(e=>activeEntry(e)&&e.date<today&&actualRemaining(e)>0);
+ if(!past.length)return {entries,carried:0,moved:0,changed:false};
+ let affected=new Set(past.map(e=>discipline(e.subject))), movable=entries.filter(e=>activeEntry(e)&&affected.has(discipline(e.subject))&&e.date>=today&&!progress(e)&&(!e.done||e.external)&&actualRemaining(e)>0);
+ let movableIds=new Set(movable.map(e=>e.id)),pastIds=new Set(past.map(e=>e.id));
+ let fixed=entries.filter(e=>!movableIds.has(e.id)).map(e=>pastIds.has(e.id)?{...e,archived:true,archivedAt:today,lockedLevel:taskLevel(e),archiveReason:'reagendado'}:e);
+ let queues=new Map,seen=new Set;
+ for(let e of [...past,...movable].sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time))){
+   let key=taskKey(e);if(seen.has(key))continue;seen.add(key);
+   let sameActive=fixed.find(x=>activeEntry(x)&&x.date>=today&&taskKey(x)===key&&requiresWork(x));if(sameActive)continue;
+   let name=discipline(e.subject);if(!queues.has(name))queues.set(name,[]);
+   queues.get(name).push({source:e,level:taskLevel(e),remaining:actualRemaining(e),earliest:e.date<today?today:e.date});
+ }
+ for(let q of queues.values())q.sort((a,b)=>compareTasks(a.source,b.source));
+ let work=[...fixed],carried=0,moved=0,placements=[],limit=730;
+ let date=fromKey(today);
+ for(let step=0;step<limit&&[...queues.values()].some(q=>q.length);step++,date.setDate(date.getDate()+1)){
+   let k=dateKey(date),p=configs(k);if(!p.days.includes(date.getDay())||date.getDay()===p.review)continue;
+   let day=work.filter(e=>activeEntry(e)&&e.date===k),cap=Math.min(3,p.perDay||3);
+   let order=[...queues.keys()].sort((a,b)=>{let aa=queues.get(a)[0],bb=queues.get(b)[0];if(!aa)return 1;if(!bb)return -1;return aa.earliest.localeCompare(bb.earliest)||aa.source.time.localeCompare(bb.source.time)});
+   for(let name of order){if(day.length>=cap)break;let q=queues.get(name),t=q[0];if(!t||t.earliest>k||day.some(e=>discipline(e.subject)===name))continue;
+      let fixedDays=(p.weekdays[date.getDay()]||[]);if(fixedDays.length&&!fixedDays.includes(name)&&p.subjects.includes(name))continue;
+      let time=slotTime(day,k,{...p,minutes:Number(t.source.minutes)||p.minutes});if(!time)continue;
+      let prev=t.source, historical=prev.date<today;
+      let e={...prev,id:historical?makeId():prev.id,date:k,time,level:t.level,lockedLevel:t.level,count:t.remaining,done:false,external:false,archived:false,answers:{},carriedFrom:historical?(prev.carriedFrom||prev.date):prev.carriedFrom,previousDate:prev.date,autoPlan:prev.autoPlan||historical};
+      delete e.archivedAt;delete e.archiveReason;
+      work.push(e);day.push(e);q.shift();placements.push({source:prev.id,to:k,id:e.id});
+      if(historical)carried++;else if(k!==prev.date||time!==prev.time)moved++;
+   }
+ }
+ if([...queues.values()].some(q=>q.length))return {entries,changed:false,error:'Não foi possível acomodar todas as pendências nos dias disponíveis. Ajuste a disponibilidade; nenhum registro foi alterado.'};
+ return {entries:work,carried,moved,changed:true,placements};
+}
+let flowing=false;
+function runReflow(force=false){if(flowing||scheduled||reviewRun)return false;let today=todayKey();if(!force&&flowState.last===today)return false;flowing=true;try{let result=planCarry(agendaEntries,today,configForDate,uid);if(result.error){$('flowNotice').textContent=result.error;return false}if(result.changed){agendaEntries=result.entries;persistAgenda();$('flowNotice').textContent=result.carried+' pendência(s) transferida(s) e '+result.moved+' sessão(ões) futura(s) deslocada(s). Histórico preservado.'}else $('flowNotice').textContent='Agenda em dia: nenhuma pendência anterior para transferir.';flowState.last=today;write(reflowKey,flowState);return result.changed}finally{flowing=false}}
+function firstPending(subject,l){let d=qcDisc(subject);if(!d)return null;return d.topics.find(t=>mastery(d.name,t.label,l).n<15)||null}
+function prerequisite(e){let d=qcDisc(e.subject),l=taskLevel(e);if(!d)return null;let current=topicOrder(e);if(current===100000)return null;for(let i=0;i<current;i++){let t=d.topics[i];if(mastery(d.name,t.label,l).n<15)return t}return null}
+const originalAgendaStudy=startAgendaStudy;
+startAgendaStudy=function(e){
+ if(!e)return;
+ if(e.archived){let target=agendaEntries.filter(x=>activeEntry(x)&&taskKey(x)===taskKey(e)&&requiresWork(x)).sort((a,b)=>a.date.localeCompare(b.date))[0];if(target){chooseDate(target.date);go('agenda');showAgendaMessage('Sessão histórica. A continuação está programada para '+labelDate(target.date)+'.');return}showAgendaMessage('Este registro faz parte do histórico.');return}
+ if(e.date>todayKey()&&requiresWork(e)){chooseDate(e.date);go('agenda');showAgendaMessage('Esta sessão está programada para '+labelDate(e.date)+'. Conclua a missão do dia atual primeiro.');return}
+ let earlier=requiresWork(e)?prerequisite(e):null;if(earlier){let target=agendaEntries.filter(x=>activeEntry(x)&&topicKey(x.subject,x.topic)===topicKey(e.subject,earlier.label)&&taskLevel(x)===taskLevel(e)&&requiresWork(x)).sort((a,b)=>a.date.localeCompare(b.date))[0];if(target)chooseDate(target.date);go('agenda');showAgendaMessage('Trilha bloqueada. Antes de avançar, conclua '+earlier.n+' · '+earlier.label+'.');return}
+ if(e.external&&requiresWork(e)){e.done=false;e.external=false;persistAgenda()}
+ if(requiresWork(e)){let remaining=actualRemaining(e),expected=progress(e)+remaining;if(qcDisc(e.subject)&&e.count!==expected){e.count=expected;persistAgenda()}}
+ originalAgendaStudy(e)
+};
+const oldEntryHTML=entryHTML;
+entryHTML=function(e,compact=false){
+ if(e.archived){let n=progress(e);return '<div class="agenda-item history-entry"><div class="row" style="margin:0"><small>'+esc(e.time)+'</small><span class="muted">Histórico · transferido</span></div><b>'+esc(e.subject)+'</b><div>'+esc(e.topic)+'</div><p class="muted">'+n+'/'+e.count+' questões neste registro</p><p class="muted">As questões restantes foram mantidas na sequência.</p><button class="btn" data-agenda-action="start" data-id="'+esc(e.id)+'">Ver continuação</button></div>'}
+ let html=oldEntryHTML(e,compact),pr=prerequisite(e),blocked=requiresWork(e)&&pr;let extra=e.carriedFrom?'<p class="carry-tag">↻ Continuação de '+esc(e.carriedFrom.split('-').reverse().join('/'))+' · '+Math.max(0,e.count-progress(e))+' restantes</p>':'';
+ if(blocked)extra+='<p class="muted">🔒 Após concluir: '+esc(pr.n+' · '+pr.label)+'</p>';
+ if(e.done&&!e.external&&progress(e)>=e.count)html=html.replace('class="agenda-item ','class="agenda-item complete-entry ');
+ return html.replace('<div class="actions">',extra+'<div class="actions">')
+};
+document.addEventListener('click',ev=>{let b=ev.target.closest('[data-agenda-action]');if(!b)return;let e=agendaEntries.find(x=>x.id===b.dataset.id);if(!e)return;let a=b.dataset.agendaAction;if(e.archived&&a!=='start'){ev.stopImmediatePropagation();showAgendaMessage('O histórico de estudos não pode ser alterado.');return}if(a==='done'&&qcDisc(e.subject)&&actualRemaining(e)>0){ev.stopImmediatePropagation();showAgendaMessage('Conclua as questões pendentes para avançar. Não é possível marcar este tópico como estudado manualmente.');return}},true);
+const prevDraw=drawAgenda;
+drawAgenda=function(){prevDraw();for(let b of $('agendaGrid').querySelectorAll('[data-date]')){let m=dayScore(b.dataset.date);if(m.medal==='gold')b.classList.add('day-all-green')} };
+function renderTrail(){let select=$('trailSubject');if(!select.value&&pref.subjects.length)select.value=pref.subjects[0];let d=qcDisc(select.value)||qcCatalog[0];if(!d)return;let l=$('trailLevel').value||'Fácil',search=norm($('trailSearch').value),state=$('trailState').value,all=d.topics.map(t=>({t,m:mastery(d.name,t.label,l)})),first=all.findIndex(x=>x.m.n<15),total=all.length*15,done=all.reduce((n,x)=>n+x.m.n,0),completed=all.filter(x=>x.m.n>=15).length;
+ $('trailSummary').innerHTML='<b>'+esc(d.name)+'</b><div class="row"><span>'+completed+'/'+all.length+' tópicos concluídos</span><b>'+Math.round(done/(total||1)*100)+'%</b></div><div class="bar"><i style="width:'+Math.min(100,done/(total||1)*100)+'%"></i></div><p class="muted">'+done+' / '+total+' questões únicas · '+esc(l)+'</p>';
+ let out=$('trailRows');out.replaceChildren();let shown=0;for(let i=0;i<all.length;i++){let {t,m}=all[i],can=L.indexOf(l)<=L.indexOf(unlocked(d.name,t.label)),kind=m.n>=15?'complete':i===first&&can?'current':'locked';if(search&&!norm(t.n+' '+t.label).includes(search)||state!=='all'&&state!==kind)continue;let card=document.createElement('div');card.className='trail-node trail-'+kind;let icon=kind==='complete'?'✓':kind==='current'?'▶':'🔒';card.innerHTML='<span class="trail-dot">'+icon+'</span><div class="trail-body"><b>'+esc(t.n+' · '+t.label)+'</b><div class="row"><small>'+m.n+'/15 questões · '+(kind==='complete'?'Concluído':kind==='current'?'Próximo tópico':'Bloqueado')+'</small><b>'+Math.round(m.n/15*100)+'%</b></div><div class="bar"><i style="width:'+Math.min(100,m.n/15*100)+'%"></i></div><small class="muted">'+(m.pass?'Revisão aprovada':m.n>=15?'Revisão pendente ou aproveitamento insuficiente':m.n>0?'Em andamento':'Aguardando sequência')+'</small></div>';if(kind==='current'){let e=agendaEntries.filter(e=>activeEntry(e)&&topicKey(e.subject,e.topic)===topicKey(d.name,t.label)&&taskLevel(e)===l&&requiresWork(e)).sort((a,b)=>a.date.localeCompare(b.date))[0];if(e){let button=document.createElement('button');button.className='btn';button.textContent='Ver sessão';button.onclick=()=>{chooseDate(e.date);go('agenda')};card.querySelector('.trail-body').append(button)}}out.append(card);shown++}if(!shown)out.textContent='Nenhum tópico corresponde ao filtro.'}
+$('trailSubject').replaceChildren(...qcCatalog.map(d=>new Option(d.name,d.name)));$('trailSubject').value=pref.subjects[0]||qcCatalog[0]?.name||'';for(let id of ['trailSubject','trailLevel','trailState'])$(id).onchange=renderTrail;$('trailSearch').oninput=renderTrail;
+$('reflowNow').onclick=()=>{config();runReflow(true);refresh();drawAgendaSummary()};
+const originalRefresh=refresh;refresh=function(){originalRefresh();if($('trail').classList.contains('active'))renderTrail()};
+const previousGo=go;go=function(k){if(!scheduled&&!reviewRun)runReflow();previousGo(k);if(k==='trail')renderTrail()};
+let visibleDay=todayKey();setInterval(()=>{let k=todayKey();if(k!==visibleDay&&!scheduled&&!reviewRun){visibleDay=k;runReflow(true);refresh();drawAgendaSummary()}},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!scheduled&&!reviewRun){runReflow();refresh();drawAgendaSummary()}});
+runReflow(true);
+
 refresh();
 })();
