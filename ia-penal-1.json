@@ -1,0 +1,409 @@
+{
+  "questions": [
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "O que exige o princípio da legalidade penal?",
+      "options": [
+        "Lei anterior definindo o crime e a pena",
+        "Costume local suficiente para criar crime",
+        "Portaria criando pena de prisão",
+        "Decisão judicial criando crime retroativo"
+      ],
+      "correct": 0,
+      "comments": [
+        "É a exigência constitucional e legal.",
+        "Costume não cria tipo penal incriminador.",
+        "Portaria não cria pena criminal.",
+        "O juiz não pode criar crime retroativamente."
+      ],
+      "memo": "Sem lei anterior, sem crime e pena.",
+      "reference": "CF/88, art. 5º, XXXIX; CP, art. 1º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, art. 5º, XXXIX; CP, art. 1º"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "A lei penal posterior mais benéfica pode retroagir?",
+      "options": [
+        "Nunca",
+        "Sim",
+        "Somente se for decreto",
+        "Somente antes do fato"
+      ],
+      "correct": 1,
+      "comments": [
+        "A Constituição admite retroatividade benéfica.",
+        "A lei mais favorável retroage.",
+        "O benefício não depende de decreto.",
+        "Retroatividade alcança fatos anteriores."
+      ],
+      "memo": "Lei penal benéfica retroage.",
+      "reference": "CF/88, art. 5º, XL; CP, art. 2º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, art. 5º, XL; CP, art. 2º"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "Qual regra define o tempo do crime no Código Penal?",
+      "options": [
+        "Momento do julgamento",
+        "Momento da sentença",
+        "Momento da ação ou omissão",
+        "Momento da prisão"
+      ],
+      "correct": 2,
+      "comments": [
+        "Julgamento não é o critério.",
+        "Sentença é posterior ao fato.",
+        "O CP adota a teoria da atividade.",
+        "Prisão não define o tempo do crime."
+      ],
+      "memo": "Tempo = atividade.",
+      "reference": "CP, art. 4º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CP, art. 4º"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "Em regra, qual teoria o CP adota para o lugar do crime?",
+      "options": [
+        "Somente resultado",
+        "Somente atividade",
+        "Somente domicílio",
+        "Ubiquidade"
+      ],
+      "correct": 3,
+      "comments": [
+        "A lei inclui também a ação ou omissão.",
+        "A lei inclui também o resultado.",
+        "Domicílio não é o critério geral.",
+        "Considera atividade e resultado, inclusive o que deveria ocorrer."
+      ],
+      "memo": "Lugar = ubiquidade.",
+      "reference": "CP, art. 6º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CP, art. 6º"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "O crime é consumado quando ocorre o quê?",
+      "options": [
+        "Reúnem-se todos os elementos da definição legal",
+        "Há apenas intenção",
+        "Existe apenas planejamento",
+        "O suspeito é identificado"
+      ],
+      "correct": 0,
+      "comments": [
+        "É a definição legal de consumação.",
+        "Intenção isolada não basta.",
+        "Preparação não é necessariamente consumação.",
+        "Identificação não define consumação."
+      ],
+      "memo": "Consumação = elementos do tipo.",
+      "reference": "CP, art. 14, I",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CP, art. 14, I"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "Quando há tentativa punível, em regra?",
+      "options": [
+        "Antes de qualquer execução",
+        "Execução iniciada e não consumada por circunstâncias alheias à vontade",
+        "Somente após consumação",
+        "Sempre que houver pensamento criminoso"
+      ],
+      "correct": 1,
+      "comments": [
+        "Atos preparatórios não bastam em regra.",
+        "Corresponde à definição de tentativa.",
+        "Consumação exclui tentativa daquele crime.",
+        "Pensamentos isolados não constituem tentativa."
+      ],
+      "memo": "Tentativa = execução interrompida por causa alheia.",
+      "reference": "CP, art. 14, II",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CP, art. 14, II"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "O dolo ocorre quando o agente faz o quê?",
+      "options": [
+        "Atua sempre sem consciência",
+        "Age necessariamente por negligência",
+        "Quer o resultado ou assume o risco de produzi-lo",
+        "É absolvido automaticamente"
+      ],
+      "correct": 2,
+      "comments": [
+        "Dolo envolve vontade ou assunção do risco.",
+        "Negligência relaciona-se à culpa.",
+        "É a definição prevista no Código Penal.",
+        "Dolo não implica absolvição."
+      ],
+      "memo": "Dolo = querer ou assumir o risco.",
+      "reference": "CP, art. 18, I",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CP, art. 18, I"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "Qual conduta pode caracterizar culpa em sentido estrito?",
+      "options": [
+        "Querer o resultado",
+        "Assumir o risco do resultado",
+        "Planejar o resultado",
+        "Negligência"
+      ],
+      "correct": 3,
+      "comments": [
+        "É hipótese de dolo direto.",
+        "É hipótese de dolo eventual.",
+        "Planejamento não define culpa.",
+        "Negligência é modalidade de culpa."
+      ],
+      "memo": "Culpa: imprudência, negligência ou imperícia.",
+      "reference": "CP, art. 18, II",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CP, art. 18, II"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "O erro sobre elemento constitutivo do tipo legal exclui, em regra, o quê?",
+      "options": [
+        "Dolo",
+        "Toda possibilidade de culpa",
+        "A existência da lei",
+        "A competência judicial"
+      ],
+      "correct": 0,
+      "comments": [
+        "Exclui o dolo.",
+        "Pode haver punição culposa se prevista.",
+        "Não revoga a lei.",
+        "Não altera por si só a competência."
+      ],
+      "memo": "Erro de tipo exclui dolo.",
+      "reference": "CP, art. 20, caput",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CP, art. 20, caput"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "Qual hipótese constitui causa legal de exclusão da ilicitude?",
+      "options": [
+        "Vingança pessoal",
+        "Legítima defesa",
+        "Mero arrependimento tardio",
+        "Desconhecimento voluntário da lei"
+      ],
+      "correct": 1,
+      "comments": [
+        "Vingança não é excludente legal.",
+        "É uma das hipóteses do art. 23.",
+        "Não é excludente geral da ilicitude.",
+        "Não é excludente do art. 23."
+      ],
+      "memo": "Legítima defesa exclui ilicitude.",
+      "reference": "CP, arts. 23 e 25",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CP, arts. 23 e 25"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "A legítima defesa exige reação contra qual agressão?",
+      "options": [
+        "Qualquer crítica",
+        "Agressão futura hipotética",
+        "Agressão injusta, atual ou iminente",
+        "Qualquer ato passado"
+      ],
+      "correct": 2,
+      "comments": [
+        "Crítica não implica necessariamente agressão injusta.",
+        "Hipótese remota não atende ao requisito.",
+        "A lei exige agressão injusta atual ou iminente.",
+        "Agressão encerrada não satisfaz o requisito temporal."
+      ],
+      "memo": "Defesa contra agressão atual ou iminente.",
+      "reference": "CP, art. 25",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CP, art. 25"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "No Direito Penal brasileiro, menores de 18 anos são o quê?",
+      "options": [
+        "Sempre imputáveis",
+        "Imputáveis aos 16 anos",
+        "Imputáveis conforme profissão",
+        "Penalmente inimputáveis"
+      ],
+      "correct": 3,
+      "comments": [
+        "Contraria a Constituição.",
+        "Não é a idade penal brasileira.",
+        "Profissão não modifica a regra etária.",
+        "Estão sujeitos às normas da legislação especial."
+      ],
+      "memo": "Menores de 18: inimputáveis.",
+      "reference": "CF/88, art. 228; CP, art. 27",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, art. 228; CP, art. 27"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "Qual sanção é vedada pela Constituição, salvo a exceção constitucional expressa?",
+      "options": [
+        "Pena de morte",
+        "Multa",
+        "Perda de bens",
+        "Prestação social alternativa"
+      ],
+      "correct": 0,
+      "comments": [
+        "É vedada salvo guerra declarada.",
+        "É espécie de pena admitida.",
+        "É espécie admitida.",
+        "É espécie admitida."
+      ],
+      "memo": "Pena de morte: exceção de guerra declarada.",
+      "reference": "CF/88, art. 5º, XLVI e XLVII",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, art. 5º, XLVI e XLVII"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "O princípio da pessoalidade da pena significa o quê?",
+      "options": [
+        "A pena passa automaticamente aos filhos",
+        "A pena não passa da pessoa do condenado",
+        "A família cumpre a prisão",
+        "A pena pode ser transferida a qualquer terceiro"
+      ],
+      "correct": 1,
+      "comments": [
+        "Pena não se transmite assim.",
+        "É a garantia constitucional.",
+        "Familiares não cumprem a pena do condenado.",
+        "A sanção penal é pessoal."
+      ],
+      "memo": "Pena não passa do condenado.",
+      "reference": "CF/88, art. 5º, XLV",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CF/88, art. 5º, XLV"
+      }
+    },
+    {
+      "subject": "Direito Penal",
+      "topic": "Noções Fundamentais",
+      "level": "Fácil",
+      "question": "Quando a lei posterior deixa de considerar um fato criminoso, ocorre o quê?",
+      "options": [
+        "Aumento obrigatório de pena",
+        "Criação de crime novo",
+        "Abolitio criminis",
+        "Condenação automática"
+      ],
+      "correct": 2,
+      "comments": [
+        "Não é causa de aumento.",
+        "A lei deixa de criminalizar o fato.",
+        "Cessam a execução e os efeitos penais da sentença condenatória.",
+        "Não autoriza condenação."
+      ],
+      "memo": "Abolitio criminis = descriminalização.",
+      "reference": "CP, art. 2º, caput",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reviewed": false,
+        "reference": "CP, art. 2º, caput"
+      }
+    }
+  ]
+}
