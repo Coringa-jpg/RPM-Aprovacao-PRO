@@ -19,6 +19,8 @@
 <script src="catalogo-juridico-2.js"></script>
 <script src="catalogo-juridico-3.js"></script>
 <script src="catalogo-juridico-4.js"></script>
+<script src="catalogo-juridico-5.js"></script>
+<script src="catalogo-juridico-6.js"></script>
 <script>
 const $=id=>document.getElementById(id), icons={home:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',week:'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',study:'m13 2-9 12h7l-1 8 10-13h-7z',timer:'M12 7v6l4 2M9 2h6M12 2v3M20 6l-2 2M21 14a9 9 0 1 1-18 0 9 9 0 1 1 18 0',mine:'M3 20h18M5 17V9M12 17V4M19 17v-6',teacher:'M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z',review:'M20 8a8 8 0 1 0 0 8M20 3v5h-5',errors:'M5 3h14v18H5zM9 8h6M9 12h6M9 16h3',exam:'M4 4h16v16H4zM8 12l3 3 5-6',library:'M3 6h7l2 2h9v12H3z',report:'M3 20h18M4 15l5-5 5 3 6-8',settings:'M12 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2'};
 const pages=[['home','Visão geral'],['week','Minha semana'],['agenda','Agenda mensal'],['study','Estudar agora'],['timer','Cronômetro'],['mine','Mapa da Mina'],['teacher','Professor IA'],['review','Revisões'],['errors','Caderno de erros'],['exam','Simulados'],['library','Biblioteca'],['report','Desempenho'],['settings','Configurações']];$('nav').innerHTML=pages.map(([k,n],i)=>(i===0?'<div class="nav-label">Central</div>':i===4?'<div class="nav-label">Aprendizagem</div>':i===9?'<div class="nav-label">Gestão</div>':'')+`<button data-go="${k}" class="${i===0?'active':''}" title="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${(icons[k]||icons.week)}"/></svg><span>${n}</span></button>`).join('');
