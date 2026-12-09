@@ -24,7 +24,7 @@ function originMeta(x){x=x&&typeof x==='object'?x:{};let o=typeof x.origin==='ob
 }
 function metaForQuestion(q){if(q?.[8])return originMeta(q[8]);if(q&&q.length===6)return {kind:'demo'};if(q&&q[6]&&q[7]){let found=imported.find(x=>x.level===q[7]&&topicKey(x.subject,x.topic)===topicKey(q[6],q[0])&&norm(x.question)===norm(q[1]));if(found)return originMeta(found);if(q[6]==='Direito Administrativo'&&banks[q[7]]?.some(b=>norm(b[1])===norm(q[1])))return {kind:'demo'}}return {kind:'unknown'}}
 function originLabel(m){return m.kind==='ai'?'GERADA POR IA':m.kind==='official'?'QUESTÃO DE PROVA • ORIGEM INFORMADA':m.kind==='adapted'?'QUESTÃO ADAPTADA':m.kind==='demo'?'QUESTÃO DEMONSTRATIVA':'ORIGEM NÃO CONFIRMADA'}
-function paintOrigin(q){let m=metaForQuestion(q),box=$('questionOrigin');if(!box)return;box.className='question-origin origin-'+m.kind;box.replaceChildren();let title=document.createElement('b');title.textContent=originLabel(m);box.append(title);let line=document.createElement('div');line.className='muted';if(m.kind==='ai'){line.textContent='Questão original produzida com IA'+(m.model?' · '+m.model:'')+(m.style?' · estilo '+m.style+' (não oficial)':'')+(auditOK(m.audit,q[3])?' · conferência automatizada com fontes oficiais':' · conferência jurídica pendente ou anterior à nova regra')}else if(m.kind==='demo'){line.textContent='Material de demonstração do RPM, sem banca ou concurso.'}else{line.textContent=[m.board&&'Banca: '+m.board,m.year&&'Ano: '+m.year,m.role&&'Cargo: '+m.role].filter(Boolean).join(' · ')||'Banca, ano e cargo não comprovados.';if(m.kind==='official')line.textContent+=' · '+(m.reviewed?'conferência declarada':'metadados importados, não verificados automaticamente')}box.append(line);if(m.kind!=='ai'&&m.kind!=='demo'&&(m.exam||m.questionNumber||m.sourceDocument)){let details=document.createElement('small');details.textContent=[m.exam,m.questionNumber&&'Questão '+m.questionNumber,m.sourceDocument].filter(Boolean).join(' · ');box.append(details)}if(m.sourceURL){let a=document.createElement('a');a.href=m.sourceURL;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Consultar fonte informada ↗';box.append(a)}}
+function paintOrigin(q){let m=metaForQuestion(q),box=$('questionOrigin');if(!box)return;box.className='question-origin origin-'+m.kind;box.replaceChildren();let title=document.createElement('b');title.textContent=originLabel(m);box.append(title);let line=document.createElement('div');line.className='muted';if(m.kind==='ai'){line.textContent='Questão original produzida com IA'+(m.model?' · '+m.model:'')+(m.style?' · estilo '+m.style+' (não oficial)':'')+(auditOK(m.audit,q[3])?(m.audit.status==='reviewed_curated'?' · conferência editorial com fonte oficial':' · conferência automatizada com fontes oficiais'):' · conferência jurídica pendente ou anterior à nova regra')}else if(m.kind==='demo'){line.textContent='Material de demonstração do RPM, sem banca ou concurso.'}else{line.textContent=[m.board&&'Banca: '+m.board,m.year&&'Ano: '+m.year,m.role&&'Cargo: '+m.role].filter(Boolean).join(' · ')||'Banca, ano e cargo não comprovados.';if(m.kind==='official')line.textContent+=' · '+(m.reviewed?'conferência declarada':'metadados importados, não verificados automaticamente')}box.append(line);if(m.kind!=='ai'&&m.kind!=='demo'&&(m.exam||m.questionNumber||m.sourceDocument)){let details=document.createElement('small');details.textContent=[m.exam,m.questionNumber&&'Questão '+m.questionNumber,m.sourceDocument].filter(Boolean).join(' · ');box.append(details)}if(m.sourceURL){let a=document.createElement('a');a.href=m.sourceURL;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Consultar fonte informada ↗';box.append(a)}}
 
 const rowQ=(x)=>[x.topic,x.question,x.options,x.correct,x.comments,x.memo||'',x.subject,x.level,originMeta(x)];
 const oldBank=bankFor;
@@ -267,7 +267,8 @@ renderLab();
 
 
 /* On-demand original question packs and official source catalog */
-const seedFiles=[{subject:'Direito Constitucional',topic:'Teoria da Constituição',level:'Fácil',file:'ia-constitucional-1.json'},{subject:'Direito Penal',topic:'Noções Fundamentais',level:'Fácil',file:'ia-penal-1.json'}];
+const seedFiles=[{subject:'Direito Constitucional',topic:'Teoria da Constituição',level:'Fácil',file:'ia-constitucional-1.json'},{subject:'Direito Penal',topic:'Noções Fundamentais',level:'Fácil',file:'ia-penal-1.json'},...[
+['Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes','ia-adm-1.json'],['Regime jurídico administrativo','ia-adm-2.json'],['Conceito de administração pública','ia-adm-2-1.json']].map(([topic,file])=>({subject:'Direito Administrativo',topic,level:'Fácil',file,curated:true}))];
 function seedFor(subject,topic,l){return seedFiles.find(x=>x.level===l&&topicKey(x.subject,x.topic)===topicKey(subject,topic))}
 async function importSeed(subject,topic,l){if(!monthAuthorized(subject,topic,l))throw Error('Tópico não autorizado no plano mensal.');let seed=seedFor(subject,topic,l);if(!seed)throw Error('Ainda não existe pacote pronto para este tópico. Use o gerador assistido.');let r=await fetch(seed.file,{cache:'no-cache'});if(!r.ok)throw Error('Pacote indisponível: '+r.status);let a=(await r.json()).questions;if(!Array.isArray(a))throw Error('Pacote inválido');if(!monthAuthorized(subject,topic,l))throw Error('O plano mudou durante a operação.');let b=bankFor({subject,topic},l),used=uniqueStudy(subject,topic,l),available=b.filter(q=>!used.has(qKey(subject,topic,l,q))).length,need=generationNeed(subject,topic,l),seen=new Set(b.map(q=>qKey(subject,topic,l,q))),next=imported.slice(),n=0;for(let x of a){if(n>=need)break;if(topicKey(x.subject,x.topic)!==topicKey(subject,topic)||x.level!==l||typeof x.question!=='string'||x.options?.length!==4||x.comments?.length!==4||!Number.isInteger(x.correct)||x.correct<0||x.correct>3||!x.reference)throw Error('Questão inválida no pacote.');let k=qKey(subject,topic,l,rowQ(x));if(seen.has(k))continue;seen.add(k);next.push({...x,origin:{kind:'ai',model:'ChatGPT',reference:x.reference,reviewed:false}});n++}if(n&&!write(bankKey,next))throw Error('Não foi possível salvar o banco.');imported=next;refresh();return n}
 $('seedImport').onclick=async()=>{let btn=$('seedImport');btn.disabled=true;try{let n=await importSeed(aiS.value,aiT.value,aiL.value);$('seedStatus').textContent=n+' questões originais de IA adicionadas. Referências indicadas; revisão jurídica recomendada.'}catch(e){$('seedStatus').textContent=e.message}finally{btn.disabled=false}};
@@ -339,7 +340,7 @@ const priorReadyRefresh=refresh;refresh=function(){priorReadyRefresh();let n=ban
 const priorReadySelection=renderSelection;renderSelection=function(){priorReadySelection();renderReadiness()};
 
 /* Legal gate: browser imports only independently approved AI records. Existing history is retained. */
-function auditOK(a,correct){return !!(a&&a.status==='approved_auto'&&a.correct===correct&&typeof a.date==='string'&&Array.isArray(a.sources)&&a.sources.length>=2&&a.sources.every(x=>x&&typeof x.reference==='string'&&x.reference.trim()&&typeof x.basis==='string'&&x.basis.trim()&&officialURL(x.url)))}
+function auditOK(a,correct){return !!(a&&['approved_auto','reviewed_curated'].includes(a.status)&&a.correct===correct&&typeof a.date==='string'&&Array.isArray(a.sources)&&a.sources.length>=(a.status==='approved_auto'?2:1)&&a.sources.every(x=>x&&typeof x.reference==='string'&&x.reference.trim()&&typeof x.basis==='string'&&x.basis.trim()&&officialURL(x.url)))}
 function officialURL(v){try{let u=new URL(v);return u.protocol==='https:'&&['gov.br','jus.br','leg.br'].some(x=>u.hostname===x||u.hostname.endsWith('.'+x))}catch{return false}}
 const oldAuditBank=bankFor;
 bankFor=function(e,l){return oldAuditBank(e,l).filter(q=>{let m=metaForQuestion(q);return m.kind!=='ai'||auditOK(m.audit,q[3])})};
@@ -365,7 +366,7 @@ async function pasteAudit(){if(auditBusy)return;let raw=$('aiPaste').value.trim(
 $('aiImport').onclick=pasteAudit;
 $('aiPaste').addEventListener('paste',()=>setTimeout(()=>{try{parseItems($('aiPaste').value);pasteAudit()}catch{}},0));
 $('aiRevalidate').onclick=async()=>{try{let list=candidatesFor(aiS.value,aiT.value,aiL.value);if(!list.length){$('auditStatus').textContent='Nenhuma candidata pendente para este tópico.';return}await reviewAndImport(list)}catch(e){$('auditStatus').textContent=e.message}};
-$('jsonQuestions').onchange=async()=>{let file=$('jsonQuestions').files[0];if(!file)return;try{let arr=parseItems(await file.text()),ai=[],next=new Map(imported.map(x=>[candidateKey(x),x])),n=0,bad=0;for(let x of arr){if(!x||!['subject','topic','question'].every(k=>typeof x[k]==='string'&&x[k].trim())||!L.includes(x.level)||!Array.isArray(x.options)||x.options.length<2||!x.options.every(y=>typeof y==='string'&&y.trim())||!Number.isInteger(x.correct)||x.correct<0||x.correct>=x.options.length||!Array.isArray(x.comments)||x.comments.length!==x.options.length||!x.comments.every(y=>typeof y==='string'&&y.trim())){bad++;continue}let m=originMeta(x);if(m.kind==='ai'){if(aiShape(x)&&monthAuthorized(x.subject,x.topic,x.level))ai.push(x);else bad++;continue}if(m.kind!=='official'){bad++;continue}let o={subject:discipline(x.subject),topic:canonical(x.subject,x.topic),level:x.level,question:x.question,options:x.options,correct:x.correct,comments:x.comments,memo:typeof x.memo==='string'?x.memo:'',reference:shortString(x.reference,1000),origin:m},id=candidateKey(o);if(!next.has(id)){next.set(id,o);n++}}if(!write(bankKey,[...next.values()]))return;imported=[...next.values()];$('jsonStatus').textContent=n+' registros de prova com origem informada · '+bad+' inválidos, não identificados ou fora do escopo IA. '+ai.length+' candidatas IA para conferência.';if(ai.length)await reviewAndImport(ai);refresh()}catch(e){$('jsonStatus').textContent='Importação: '+e.message}finally{$('jsonQuestions').value=''}};
+$('jsonQuestions').onchange=async()=>{let file=$('jsonQuestions').files[0];if(!file)return;try{let arr=parseItems(await file.text()),ai=[],next=new Map(imported.map(x=>[candidateKey(x),x])),n=0,bad=0;for(let x of arr){if(!x||!['subject','topic','question'].every(k=>typeof x[k]==='string'&&x[k].trim())||!L.includes(x.level)||!Array.isArray(x.options)||x.options.length<2||!x.options.every(y=>typeof y==='string'&&y.trim())||!Number.isInteger(x.correct)||x.correct<0||x.correct>=x.options.length||!Array.isArray(x.comments)||x.comments.length!==x.options.length||!x.comments.every(y=>typeof y==='string'&&y.trim())){bad++;continue}let m=originMeta(x);if(m.kind==='ai'){if(aiShape(x)&&monthAuthorized(x.subject,x.topic,x.level))ai.push(x);else bad++;continue}if(m.kind!=='official'||!monthAuthorized(x.subject,x.topic,x.level)){bad++;continue}let o={subject:discipline(x.subject),topic:canonical(x.subject,x.topic),level:x.level,question:x.question,options:x.options,correct:x.correct,comments:x.comments,memo:typeof x.memo==='string'?x.memo:'',reference:shortString(x.reference,1000),origin:m},id=candidateKey(o);if(!next.has(id)){next.set(id,o);n++}}if(!write(bankKey,[...next.values()]))return;imported=[...next.values()];$('jsonStatus').textContent=n+' registros de prova com origem informada · '+bad+' inválidos, não identificados ou fora do escopo IA. '+ai.length+' candidatas IA para conferência.';if(ai.length)await reviewAndImport(ai);refresh()}catch(e){$('jsonStatus').textContent='Importação: '+e.message}finally{$('jsonQuestions').value=''}};
 importSeed=async function(subject,topic,l){if(!monthAuthorized(subject,topic,l))throw Error('Tópico não autorizado.');let seed=seedFor(subject,topic,l);if(!seed)throw Error('Ainda não há pacote pronto para este tópico.');let r=await fetch(seed.file,{cache:'no-cache'});if(!r.ok)throw Error('Pacote indisponível.');let arr=(await r.json()).questions;if(!Array.isArray(arr)||arr.some(x=>!aiShape(x)||topicKey(x.subject,x.topic)!==topicKey(subject,topic)||x.level!==l))throw Error('Pacote inválido.');let existing=new Set(bankFor({subject,topic},l).map(q=>qKey(subject,topic,l,q)));let todo=arr.filter(x=>!existing.has(candidateKey(x)));if(!todo.length)return 0;return reviewAndImport(todo)};
 const previousMonthReceive=receiveMonthlySeeds;receiveMonthlySeeds=function(){if(!auditEnabled()){$('aiLoadNotice').textContent='Pacotes disponíveis aguardam verificador jurídico configurado. Nenhuma questão não conferida será liberada.';return}return previousMonthReceive()};
 $('aiLoadMonth').onclick=receiveMonthlySeeds;
@@ -379,6 +380,127 @@ $('summarySubject').onchange=()=>{summaryFilters(true);renderSummary()};for(let 
 $('summaryExport').onclick=()=>{let a=filteredSummary();let body=a.map(x=>{let q=x.q,m=metaForQuestion(q);return [x.subject+' — '+x.topic+' — '+x.level,q[1],'Resposta: '+(q[2]?.[q[3]]||''),'Comentário: '+(q[4]?.[q[3]]||''),'Memorize: '+(q[5]||''),'Referência: '+(m.reference||'não informada'),...((q[2]||[]).map((o,i)=>String.fromCharCode(65+i)+') '+o+' — '+(q[4]?.[i]||''))),...((auditOK(m.audit,q[3])?m.audit.sources:[]).map(z=>z.reference+' — '+z.url)),m.kind==='ai'&&!auditOK(m.audit,q[3])?'Conferência pendente.':''].join('\n')}).join('\n\n--------------------------------\n\n');download('rpm-resumo-estudado.txt',body,'text/plain;charset=utf-8')};
 go=function(k){oldSummaryGo(k);if(k==='summary')renderSummary()};
 const refreshBeforeAudit=refresh;refresh=function(){refreshBeforeAudit();if($('summary').classList.contains('active'))renderSummary()};
+
+
+/* NEO: direct acquisition, curated legal packs and explicit response confirmation. */
+const generationFailures=new Map();
+let directBusy=false;
+function approvedInsert(subject,topic,l,items,curated=false){
+ if(!monthAuthorized(subject,topic,l))throw Error('O tópico não está mais autorizado na agenda mensal.');
+ let next=new Map(imported.map(x=>[candidateKey(x),x])),n=0,need=generationNeed(subject,topic,l);
+ for(let x of items){
+  if(n>=need)break;
+  let m=originMeta(x);
+  if(!aiShape(x)||topicKey(x.subject,x.topic)!==topicKey(subject,topic)||x.level!==l||m.kind!=='ai'||!auditOK(m.audit,x.correct)||m.audit.status!==(curated?'reviewed_curated':'approved_auto'))continue;
+  let k=candidateKey(x),existing=next.get(k);if(existing&&auditOK(originMeta(existing).audit,existing.correct))continue;
+  next.set(k,{...aiCandidate(x),origin:{...m}});n++;
+ }
+ if(n){let values=[...next.values()];if(!write(bankKey,values))throw Error('Não foi possível salvar.');imported=values;let remain=pending.filter(x=>!next.has(candidateKey(x))||!auditOK(originMeta(next.get(candidateKey(x))).audit,next.get(candidateKey(x)).correct));if(write(pendingKey,remain))pending=remain;}
+ return n;
+}
+const auditedSeed=importSeed;
+importSeed=async function(subject,topic,l){
+ let seed=seedFor(subject,topic,l);
+ if(!seed?.curated)return auditedSeed(subject,topic,l);
+ if(!monthAuthorized(subject,topic,l))throw Error('Tópico não autorizado na agenda.');
+ let r=await fetch(seed.file,{cache:'no-cache'});if(!r.ok)throw Error('Pacote indisponível: '+r.status);
+ let arr=(await r.json()).questions;
+ if(!Array.isArray(arr)||arr.length!==15||arr.some(x=>!aiShape(x)||!auditOK(originMeta(x).audit,x.correct)||originMeta(x).audit.status!=='reviewed_curated'||topicKey(x.subject,x.topic)!==topicKey(subject,topic)||x.level!==l))throw Error('Pacote editorial inválido.');
+ let n=approvedInsert(subject,topic,l,arr,true);generationFailures.delete(topicKey(subject,topic)+'|'+l);refresh();return n;
+};
+receiveMonthlySeeds=async function(){
+ if(loadMonthBusy)return;loadMonthBusy=true;$('aiLoadMonth').disabled=true;
+ let p=monthID(),received=0,errors=0;
+ try{
+  for(let e of plannedEasy()){
+   if(p!==monthID())break;
+   let seed=seedFor(e.subject,e.topic,'Fácil');
+   if(!seed||!seed.curated||!monthAuthorized(e.subject,e.topic,'Fácil')||!generationNeed(e.subject,e.topic,'Fácil'))continue;
+   try{received+=await importSeed(e.subject,e.topic,'Fácil')}catch(err){errors++;generationFailures.set(topicKey(e.subject,e.topic)+'|Fácil',err.message)}
+  }
+  $('aiLoadNotice').textContent=received+' questões prontas recebidas.'+(errors?' '+errors+' pacotes falharam.':'')+' Outros tópicos dependem do gerador conectado ou de novos pacotes.';
+ }finally{loadMonthBusy=false;$('aiLoadMonth').disabled=false;refresh()}
+};
+$('aiLoadMonth').onclick=receiveMonthlySeeds;
+function directSourceLink(subject,topic){
+ let d=qcDisc(subject),t=d?.topics.find(x=>topicKey(d.name,x.label)===topicKey(subject,topic));
+ try{let u=new URL(t?.url||'');if(u.hostname!=='www.qconcursos.com'||!u.pathname.startsWith('/questoes-de-concursos/disciplinas/'))return '';u.pathname=u.pathname.replace(/\/questoes\/?$/,'').replace(/\/$/,'')+'/questoes';u.search='has_professor_commentaries=true';return u.href}catch{return ''}
+}
+function updateAdvancedSources(){
+ let box=$('advancedSources'),l=aiL.value,ok=monthAuthorized(aiS.value,aiT.value,l);box.hidden=l==='Fácil'||!ok;box.replaceChildren();if(box.hidden)return;
+ let p=document.createElement('p');p.textContent='Busca de questões de prova do tópico selecionado. Aplique a dificuldade '+l.toLowerCase()+', bancas FCC, FGV e CESPE/Cebraspe, anos 2024–2026. Importe somente questões autorizadas com gabarito e comentários.';box.append(p);
+ let url=directSourceLink(aiS.value,aiT.value);if(url){let a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.className='btn';a.textContent='Consultar questões comentadas do tópico ↗';box.append(a)}
+ let n=document.createElement('p');n.className='muted';n.textContent='O acesso a questões e comentários externos depende da sua conta e das permissões da fonte. A geração IA é uma alternativa original, não uma questão oficial.';box.append(n)
+}
+const beforeDirectScope=syncAiScope;
+syncAiScope=function(){beforeDirectScope();let ok=monthAuthorized(aiS.value,aiT.value,aiL.value),need=generationNeed(aiS.value,aiT.value,aiL.value);$('generateDirect').disabled=!ok||!need||directBusy;updateAdvancedSources()};
+aiT.onchange=syncAiScope;aiL.onchange=syncAiScope;
+const beforeDirectReady=readyLabel;
+readyLabel=function(subject,topic,l){
+ let a=readiness(subject,topic,l),k=topicKey(subject,topic)+'|'+l;
+ if(aiLoading.has(k))return {kind:'loading',text:'Gerando / conferindo questões…'};
+ if(a.completed)return beforeDirectReady(subject,topic,l);
+ if(a.ready&&(l!=='Fácil'||a.ai>=15))return {kind:'ready',text:(l==='Fácil'?'✓ 15 questões fáceis de IA recebidas':'✓ Bloco disponível')+' · pronto para estudar'};
+ if(generationFailures.has(k))return {kind:'waiting',text:'Falha na preparação: '+generationFailures.get(k)};
+ if(!monthAuthorized(subject,topic,l))return {kind:'waiting',text:a.total?a.total+' questões recebidas · fora da agenda atual':'Ainda não programado para este nível'};
+ if(seedFor(subject,topic,l)?.curated)return {kind:'available',text:'Pacote de 15 questões conferidas disponível'};
+ if(l!=='Fácil')return {kind:'waiting',text:a.total?a.total+' questões recebidas · faltam '+a.need:'Aguardando questões comentadas de prova ou IA'};
+ if(!auditEnabled())return {kind:'waiting',text:'Gerador não conectado · configure o serviço de IA'};
+ return beforeDirectReady(subject,topic,l)
+};
+async function prepareDirect(subject,topic,l){
+ if(directBusy)throw Error('Já existe uma preparação em andamento.');
+ if(!monthAuthorized(subject,topic,l))throw Error('Selecione um tópico autorizado na agenda.');
+ let k=topicKey(subject,topic)+'|'+l,n=0;directBusy=true;aiLoading.add(k);generationFailures.delete(k);
+ try{
+  renderReadiness();syncAiScope();drawAgendaSummary();
+  if(seedFor(subject,topic,l)?.curated)n+=await importSeed(subject,topic,l);
+  if(!generationNeed(subject,topic,l))return n;
+  if(!auditEnabled())throw Error('Ative e conecte o serviço de IA em Configurações para gerar questões novas.');
+  for(let attempt=0;attempt<3;attempt++){
+   let need=generationNeed(subject,topic,l);if(!need||!monthAuthorized(subject,topic,l))break;
+   $('auditStatus').textContent='Gerando e conferindo lote '+(attempt+1)+'/3 · '+need+' questões faltantes.';
+   let existing=[...new Set([...bankFor({subject,topic},l).map(q=>q[1]),...candidatesFor(subject,topic,l).map(q=>q.question)])].slice(-150);
+   let result=await auditRequest('generate',{subject:discipline(subject),topic:canonical(subject,topic),level:l,count:Math.min(5,need),existing});
+   if(!Array.isArray(result.questions))throw Error('O gerador não retornou questões válidas.');
+   n+=approvedInsert(subject,topic,l,result.questions,false);
+   refresh();
+  }
+  $('auditStatus').textContent=n+' questões aprovadas e salvas. '+(generationNeed(subject,topic,l)?'Ainda faltam '+generationNeed(subject,topic,l)+' para completar o bloco.':'Bloco completo.');
+  return n;
+ }catch(e){generationFailures.set(k,e.message);throw e}finally{aiLoading.delete(k);directBusy=false;refresh();syncAiScope()}
+}
+$('generateDirect').onclick=async()=>{try{let n=await prepareDirect(aiS.value,aiT.value,aiL.value);$('aiStatus').textContent=n+' questões recebidas e salvas.'}catch(e){$('aiStatus').textContent=e.message;$('auditStatus').textContent=e.message}};
+$('generateToday').onclick=async()=>{
+ let rows=agendaEntries.filter(e=>e.date===todayKey()&&taskLevel(e)==='Fácil'&&monthAuthorized(e.subject,e.topic,'Fácil')&&generationNeed(e.subject,e.topic,'Fácil')),total=0;
+ if(!rows.length){$('aiLoadNotice').textContent='Nenhum tópico fácil pendente para hoje.';return}
+ $('generateToday').disabled=true;
+ try{for(let e of rows){try{total+=await prepareDirect(e.subject,e.topic,'Fácil')}catch(err){$('aiLoadNotice').textContent=err.message;return}}$('aiLoadNotice').textContent=total+' questões recebidas e salvas para hoje.'}finally{$('generateToday').disabled=false}
+};
+const oldDirectReadiness=renderReadiness;
+renderReadiness=function(){
+ oldDirectReadiness();let rows=$('aiReadyRows').querySelectorAll('.ai-ready-row'),list=plannedEasy();
+ rows.forEach((row,i)=>{let e=list[i],b=row.querySelector('button');if(!e||!b)return;b.textContent='Preparar questões';b.disabled=directBusy;b.onclick=async()=>{try{await prepareDirect(e.subject,e.topic,'Fácil')}catch(err){$('aiLoadNotice').textContent=err.message;aiS.value=discipline(e.subject);aiTopics(e.topic);aiL.value='Fácil';syncAiScope()}}})
+};
+const beforeDirectStudy=startAgendaStudy;
+let openingDirect=false;
+startAgendaStudy=async function(e){
+ if(!e||openingDirect)return;
+ let l=taskLevel(e);
+ if(!scheduled&&e.date===todayKey()&&!e.archived&&requiresWork(e)&&!prerequisite(e)&&l===resolveLevel(e)&&monthAuthorized(e.subject,e.topic,l)&&generationNeed(e.subject,e.topic,l)>0){
+  if(seedFor(e.subject,e.topic,l)?.curated||auditEnabled()){
+   openingDirect=true;try{await prepareDirect(e.subject,e.topic,l)}catch(err){showAgendaMessage(err.message)}finally{openingDirect=false}
+  }
+ }
+ if(!bankFor(e,l).length&&e.date===todayKey()&&requiresWork(e)&&!prerequisite(e)&&monthAuthorized(e.subject,e.topic,l)){
+  aiS.value=discipline(e.subject);aiTopics(e.topic);aiL.value=l;syncAiScope();go('library');$('aiStatus').textContent=generationFailures.get(taskKey(e))||'Prepare as questões deste tópico antes de estudar.';return
+ }
+ return beforeDirectStudy(e)
+};
+const preConfirmClock=paintReviewClock;
+paintReviewClock=function(){preConfirmClock();$('confirmAnswer').disabled=answered||selectedAnswer<0||!!(reviewRun&&(reviewPaused||reviewPhase==='rest'))};
+const preConfirmAnswer=answer;
+answer=function(i){if(reviewRun&&(reviewPaused||reviewPhase==='rest'))return;preConfirmAnswer(i);if(!answered)return;let q=currentBank()[qi],m=metaForQuestion(q),f=document.createElement('div');f.className='question-source-ref';if(m.reference){let p=document.createElement('p');p.textContent='Referência jurídica: '+m.reference;f.append(p)}if(auditOK(m.audit,q[3]))for(let src of m.audit.sources){let a=document.createElement('a');a.href=src.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Consultar '+src.reference+' ↗';let p=document.createElement('p');p.append(a);f.append(p)}if(f.children.length)$('feedback').append(f)};
 
 syncAiScope();
 
