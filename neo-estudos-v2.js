@@ -367,7 +367,7 @@ async function auditRequest(path,data){
  }
  let health=await post('health',{});
  if(path==='health')return health;
- if(!health.jobs)throw Error('Atualize o servidor Python para a versão com fila de geração.');
+ if(health.provider!=='Gemini')throw Error('Atualize o servidor para a versão Gemini gratuita; nenhuma API paga será acionada.');if(!health.jobs)throw Error('Atualize o servidor Python para a versão com fila de geração.');
  let job=await post('job',{route:path,data});
  if(!job.job)throw Error('Servidor não identificou o lote.');
  for(let i=0;i<600;i++){
@@ -379,7 +379,7 @@ async function auditRequest(path,data){
  }
  throw Error('A consulta excedeu o limite de espera. Verifique o serviço antes de repetir a geração.');
 }
-$('auditTest').onclick=async()=>{let btn=$('auditTest');btn.disabled=true;$('auditConnection').textContent='Verificando servidor e código de acesso…';try{let a=await auditRequest('health',{});$('auditConnection').textContent=a.ok?(a.jobs?'Servidor conectado e fila disponível. '+(a.api_configured?'Configuração da API presente; créditos e modelo ainda não testados.':'API não configurada.'):'Servidor antigo: atualize o Python.'):'Resposta inesperada.'}catch(e){$('auditConnection').textContent=e.message}finally{btn.disabled=false}};
+$('auditTest').onclick=async()=>{let btn=$('auditTest');btn.disabled=true;$('auditConnection').textContent='Verificando servidor e código de acesso…';try{let a=await auditRequest('health',{});$('auditConnection').textContent=a.ok?(a.jobs&&a.provider==='Gemini'?'Servidor Gemini conectado e fila disponível. '+(a.api_configured?'Chave Gemini configurada; modelo e franquia ainda não testados.':'API não configurada.'):'Servidor antigo: atualize o Python.'):'Resposta inesperada.'}catch(e){$('auditConnection').textContent=e.message}finally{btn.disabled=false}};
 let auditBusy=false;
 async function reviewAndImport(items){if(auditBusy)throw Error('Uma conferência já está em andamento.');let approvedKeys=new Set(imported.filter(x=>originMeta(x).kind==='ai'&&auditOK(originMeta(x).audit,x.correct)).map(candidateKey));let clean=[...new Map(items.filter(aiShape).map(x=>[candidateKey(x),aiCandidate(x)])).values()].filter(x=>!approvedKeys.has(candidateKey(x))&&monthAuthorized(x.subject,x.topic,x.level));if(!clean.length){$('auditStatus').textContent='Nenhuma candidata nova de tópico autorizado. Questões já aprovadas não são duplicadas.';return 0}savePending(clean);if(!auditEnabled()){$('auditStatus').textContent=clean.length+' candidatas aguardando conferência jurídica. Nenhuma questão liberada.';refresh();return 0}
  auditBusy=true;let count=0,rejected=0;
