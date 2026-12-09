@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: rpm-professor-ia
+    runtime: python
+    plan: free
+    buildCommand: python -m py_compile verificador-rpm.py
+    startCommand: python verificador-rpm.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: RPM_HOSTED
+        value: "1"
+      - key: RPM_MAX_JOBS_DAY
+        value: "12"
+      - key: RPM_AUDIT_TOKEN
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false
