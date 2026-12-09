@@ -354,18 +354,27 @@ function candidatesFor(subject,topic,l){let k=topicKey(subject,topic);return [..
 function auditEnabled(){return $('auditEnabled').checked&&$('auditToken').value.length>=16}
 async function auditRequest(path,data){
  if(!auditEnabled())throw Error('Configure e autorize o gerador de IA em Configurações.');
- let endpoint=new URL($('auditEndpoint').value||'http://127.0.0.1:8765');
+ let endpoint=new URL($('auditEndpoint').value.trim()||'https://rpm-professor-ia.onrender.com');
  if(endpoint.username||endpoint.password||endpoint.search||endpoint.hash||!(endpoint.protocol==='https:'||(endpoint.protocol==='http:'&&['127.0.0.1','localhost'].includes(endpoint.hostname))))throw Error('Use o endereço local ou um serviço HTTPS confiável.');
  const base=endpoint.href.replace(/\/$/,''),token=$('auditToken').value;
  async function post(route,payload){
   let response;
-  try{response=await fetch(base+'/'+route,{method:'POST',headers:{'Content-Type':'application/json','X-RPM-Token':token},body:JSON.stringify(payload),cache:'no-store',signal:AbortSignal.timeout(45000)})}
-  catch{throw Error('Não foi possível alcançar o servidor. Confira o endereço HTTPS, se o serviço está ativo e a conexão de internet.')}
+  try{response=await fetch(base+'/'+route,{method:'POST',headers:{'Content-Type':'application/json','X-RPM-Token':token},body:JSON.stringify(payload),cache:'no-store',signal:AbortSignal.timeout(route==='health'?120000:60000)})}
+  catch(e){throw Error((e.name==='TimeoutError'||e.name==='AbortError'?'Tempo limite de conexão atingido.':'Falha de rede ou permissão de acesso (CORS).')+' Abra '+base+'/healthz em outra aba para conferir o servidor. Nenhum lote será reenviado automaticamente.')}
   let body;try{body=await response.json()}catch{throw Error('Servidor não retornou JSON válido.')}
   if(!response.ok)throw Error(response.status===403?'Código de acesso incorreto ou origem não autorizada.':body.error||('Falha do servidor: '+response.status));
   return body;
  }
- let health=await post('health',{});
+ let health;
+ // Wake the free instance using a simple, public GET before the authenticated CORS request.
+ if(endpoint.protocol==='https:'){
+  try{let wake=await fetch(base+'/healthz',{method:'GET',cache:'no-store',signal:AbortSignal.timeout(120000)});if(!wake.ok)throw Error('HTTP '+wake.status)}catch(e){/* Authenticated health check below remains authoritative. */}
+ }
+ try{health=await post('health',{})}catch(e){
+  if(!/Tempo limite|Falha de rede/.test(e.message))throw e;
+  // Only health checks may be retried; never retry a generation request.
+  health=await post('health',{})
+ }
  if(path==='health')return health;
  if(health.provider!=='Gemini')throw Error('Atualize o servidor para a versão Gemini gratuita; nenhuma API paga será acionada.');if(!health.jobs)throw Error('Atualize o servidor Python para a versão com fila de geração.');
  let job=await post('job',{route:path,data});
@@ -379,7 +388,7 @@ async function auditRequest(path,data){
  }
  throw Error('A consulta excedeu o limite de espera. Verifique o serviço antes de repetir a geração.');
 }
-$('auditTest').onclick=async()=>{let btn=$('auditTest');btn.disabled=true;$('auditConnection').textContent='Verificando servidor e código de acesso…';try{let a=await auditRequest('health',{});$('auditConnection').textContent=a.ok?(a.jobs&&a.provider==='Gemini'?'Servidor Gemini conectado e fila disponível. '+(a.api_configured?'Chave Gemini configurada; modelo e franquia ainda não testados.':'API não configurada.'):'Servidor antigo: atualize o Python.'):'Resposta inesperada.'}catch(e){$('auditConnection').textContent=e.message}finally{btn.disabled=false}};
+$('auditTest').onclick=async()=>{let btn=$('auditTest');btn.disabled=true;$('auditConnection').textContent='Reativando servidor gratuito e verificando código de acesso…';try{let a=await auditRequest('health',{});$('auditConnection').textContent=a.ok?(a.jobs&&a.provider==='Gemini'?'Servidor Gemini conectado e fila disponível. '+(a.api_configured?'Chave Gemini configurada; modelo e franquia ainda não testados.':'API não configurada.'):'Servidor antigo: atualize o Python.'):'Resposta inesperada.'}catch(e){$('auditConnection').textContent=e.message}finally{btn.disabled=false}};
 let auditBusy=false;
 async function reviewAndImport(items){if(auditBusy)throw Error('Uma conferência já está em andamento.');let approvedKeys=new Set(imported.filter(x=>originMeta(x).kind==='ai'&&auditOK(originMeta(x).audit,x.correct)).map(candidateKey));let clean=[...new Map(items.filter(aiShape).map(x=>[candidateKey(x),aiCandidate(x)])).values()].filter(x=>!approvedKeys.has(candidateKey(x))&&monthAuthorized(x.subject,x.topic,x.level));if(!clean.length){$('auditStatus').textContent='Nenhuma candidata nova de tópico autorizado. Questões já aprovadas não são duplicadas.';return 0}savePending(clean);if(!auditEnabled()){$('auditStatus').textContent=clean.length+' candidatas aguardando conferência jurídica. Nenhuma questão liberada.';refresh();return 0}
  auditBusy=true;let count=0,rejected=0;
