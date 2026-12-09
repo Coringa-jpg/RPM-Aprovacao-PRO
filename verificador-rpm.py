@@ -4,7 +4,13 @@ Uses paid independent web-grounded model calls; no guarantee of legal accuracy.
 Bind only to loopback. Do not expose to internet.
 """
 import os, json, urllib.request, urllib.parse, hmac, datetime
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+import threading, time, secrets
+from collections import deque
+JOBS={}
+JOB_LOCK=threading.Lock()
+CALLS=deque()
+MAX_JOBS=max(1,min(100,int(os.environ.get("RPM_MAX_JOBS_DAY","12"))))
 DOMAINS=["planalto.gov.br","camara.leg.br","senado.leg.br","stf.jus.br","stj.jus.br","tst.jus.br","tse.jus.br","cnj.jus.br","gov.br","jus.br","leg.br"]
 ORIGINS={"https://coringa-jpg.github.io","http://127.0.0.1:8765","http://localhost:8765"}
 def valid_url(url):
@@ -93,6 +99,30 @@ def generate_batch(data):
         approved.append(q)
     return {"questions":approved,"generated":len(candidates),"rejected":len(candidates)-len(approved)}
 
+def start_job(route, data):
+    if route not in ("generate","audit"): raise ValueError("Operação inválida.")
+    if not isinstance(data,dict): raise ValueError("Dados inválidos.")
+    if route=="audit" and (not isinstance(data.get("questions"),list) or not 1<=len(data["questions"])<=15):
+        raise ValueError("Envie entre 1 e 15 questões.")
+    with JOB_LOCK:
+        now=time.time()
+        while CALLS and CALLS[0]<now-86400: CALLS.popleft()
+        for k,v in list(JOBS.items()):
+            if v["state"]!="running" and now-v["created"]>3600: del JOBS[k]
+        if any(v["state"]=="running" for v in JOBS.values()): raise ValueError("Já existe um lote em execução.")
+        if len(CALLS)>=MAX_JOBS: raise ValueError("Limite diário de lotes atingido.")
+        jid=secrets.token_urlsafe(24)
+        JOBS[jid]={"state":"running","created":now}
+        CALLS.append(now)
+    def worker():
+        try:
+            result=generate_batch(data) if route=="generate" else audit_batch(data["questions"])
+            with JOB_LOCK: JOBS[jid].update(state="done",result=result)
+        except Exception:
+            with JOB_LOCK: JOBS[jid].update(state="error",error="Falha na geração ou auditoria externa. Confira o modelo, os créditos e a conexão da API. Nenhuma aprovação deste lote foi liberada.")
+    threading.Thread(target=worker,daemon=True).start()
+    return {"job":jid,"state":"running"}
+
 class Handler(BaseHTTPRequestHandler):
     def allowed(self):
         return self.headers.get("Origin") in ORIGINS
@@ -101,6 +131,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(status)
         if self.allowed(): self.send_header("Access-Control-Allow-Origin",self.headers["Origin"])
         self.send_header("Vary","Origin");self.send_header("Content-Type","application/json");self.send_header("Cache-Control","no-store");self.send_header("Content-Length",str(len(data)));self.end_headers();self.wfile.write(data)
+    def do_GET(self):
+        if self.path=="/healthz": self.reply(200,{"ok":True});return
+        self.reply(404,{"error":"Rota inválida."})
     def do_OPTIONS(self):
         if not self.allowed(): self.send_error(403);return
         self.send_response(204);self.send_header("Access-Control-Allow-Origin",self.headers["Origin"]);self.send_header("Access-Control-Allow-Methods","POST, OPTIONS");self.send_header("Access-Control-Allow-Headers","Content-Type, X-RPM-Token");self.send_header("Access-Control-Allow-Private-Network","true");self.end_headers()
@@ -110,18 +143,29 @@ class Handler(BaseHTTPRequestHandler):
         try:
             n=int(self.headers.get("Content-Length","0"))
             if not 0<n<=1000000: raise ValueError("Tamanho inválido.")
-            if self.path=="/health": self.reply(200,{"ok":True});return
+            if self.path=="/health": self.reply(200,{"ok":True,"jobs":True,"api_configured":bool(os.environ.get("OPENAI_API_KEY") and os.environ.get("OPENAI_MODEL"))});return
             data=json.loads(self.rfile.read(n))
-            if self.path=="/generate": self.reply(200,generate_batch(data));return
-            if self.path!="/audit": self.reply(404,{"error":"Rota inválida."});return
-            q=data.get("questions")
-            if not isinstance(q,list) or not 1<=len(q)<=15: raise ValueError("Envie entre 1 e 15 questões.")
-            self.reply(200,audit_batch(q))
+            if self.path=="/job":
+                self.reply(202,start_job(data.get("route"),data.get("data")));return
+            if self.path=="/job-status":
+                jid=data.get("job")
+                if not isinstance(jid,str): raise ValueError("Identificador inválido.")
+                with JOB_LOCK:
+                    result=JOBS.get(jid)
+                    result=dict(result) if result else None
+                self.reply(200,result) if result else self.reply(404,{"error":"Lote não localizado; o serviço pode ter reiniciado."})
+                return
+            if self.path in ("/generate","/audit"):
+                self.reply(409,{"error":"Atualize a página do RPM para usar a fila protegida."});return
+            self.reply(404,{"error":"Rota inválida."})
         except ValueError as e: self.reply(400,{"error":str(e)})
         except Exception: self.reply(502,{"error":"Falha na conferência externa. Nenhuma aprovação desta solicitação foi liberada."})
 if __name__=="__main__":
     for k in ("OPENAI_API_KEY","OPENAI_MODEL","RPM_AUDIT_TOKEN"):
         if not os.environ.get(k): raise SystemExit("Configure "+k+" no ambiente local.")
     if len(os.environ["RPM_AUDIT_TOKEN"])<16: raise SystemExit("Use um código de acesso aleatório de pelo menos 16 caracteres.")
-    print("RPM auditor local: http://127.0.0.1:8765 — chamadas API pagas.")
-    HTTPServer(("127.0.0.1",8765),Handler).serve_forever()
+    hosted=os.environ.get("RPM_HOSTED")=="1"
+    host="0.0.0.0" if hosted else "127.0.0.1"
+    port=int(os.environ.get("PORT","10000")) if hosted else 8765
+    print("RPM auditor — chamadas API pagas; limite de lotes por processo:", MAX_JOBS)
+    ThreadingHTTPServer((host,port),Handler).serve_forever()
