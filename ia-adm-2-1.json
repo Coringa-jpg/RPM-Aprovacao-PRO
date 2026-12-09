@@ -1,0 +1,589 @@
+{
+  "questions": [
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "Quais estruturas integram a Administração Federal segundo o DL 200?",
+      "options": [
+        "Administração direta e indireta",
+        "Somente a direta",
+        "Somente empresas privadas",
+        "Somente o Congresso"
+      ],
+      "correct": 0,
+      "comments": [
+        "O decreto-lei estabelece ambas.",
+        "A indireta também integra a estrutura.",
+        "Não são a estrutura administrativa federal.",
+        "Não se limita ao Legislativo."
+      ],
+      "memo": "Administração direta e indireta — O decreto-lei estabelece ambas.",
+      "reference": "DL 200/1967, art. 4º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "DL 200/1967, art. 4º",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 0,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm",
+              "reference": "DL 200/1967, art. 4º",
+              "basis": "O decreto-lei estabelece ambas."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "Os serviços integrados aos ministérios compõem qual administração?",
+      "options": [
+        "Internacional",
+        "Direta",
+        "Indireta necessariamente",
+        "Privada independente"
+      ],
+      "correct": 1,
+      "comments": [
+        "Não são organismos internacionais.",
+        "Integram a estrutura ministerial.",
+        "A indireta compreende entidades com personalidade própria.",
+        "São serviços públicos integrados."
+      ],
+      "memo": "Direta — Integram a estrutura ministerial.",
+      "reference": "DL 200/1967, art. 4º, I",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "DL 200/1967, art. 4º, I",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 1,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm",
+              "reference": "DL 200/1967, art. 4º, I",
+              "basis": "Integram a estrutura ministerial."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "A Presidência da República integra qual estrutura administrativa federal?",
+      "options": [
+        "Sociedade de economia mista",
+        "Autarquia",
+        "Direta",
+        "Indireta"
+      ],
+      "correct": 2,
+      "comments": [
+        "Não é sociedade empresarial.",
+        "Não é entidade autárquica.",
+        "Seus serviços integram a administração direta.",
+        "Não é entidade da indireta."
+      ],
+      "memo": "Direta — Seus serviços integram a administração direta.",
+      "reference": "DL 200/1967, art. 4º, I",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "DL 200/1967, art. 4º, I",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 2,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm",
+              "reference": "DL 200/1967, art. 4º, I",
+              "basis": "Seus serviços integram a administração direta."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "Qual característica comum possuem as entidades da Administração Indireta?",
+      "options": [
+        "Ausência de personalidade jurídica",
+        "Natureza exclusivamente privada",
+        "Integração como mero setor ministerial",
+        "Personalidade jurídica própria"
+      ],
+      "correct": 3,
+      "comments": [
+        "Contraria a definição legal.",
+        "Há entidades de direito público.",
+        "Entidades são distintas de unidades internas.",
+        "O decreto-lei expressamente a prevê."
+      ],
+      "memo": "Personalidade jurídica própria — O decreto-lei expressamente a prevê.",
+      "reference": "DL 200/1967, art. 4º, II",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "DL 200/1967, art. 4º, II",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 3,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm",
+              "reference": "DL 200/1967, art. 4º, II",
+              "basis": "O decreto-lei expressamente a prevê."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "Qual entidade integra a Administração Indireta?",
+      "options": [
+        "Autarquia",
+        "Ministério",
+        "Gabinete ministerial",
+        "Secretaria interna da Presidência"
+      ],
+      "correct": 0,
+      "comments": [
+        "É categoria expressamente prevista.",
+        "Integra a direta.",
+        "É unidade interna.",
+        "Integra a estrutura direta."
+      ],
+      "memo": "Autarquia — É categoria expressamente prevista.",
+      "reference": "DL 200/1967, art. 4º, I e II",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "DL 200/1967, art. 4º, I e II",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 0,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm",
+              "reference": "DL 200/1967, art. 4º, I e II",
+              "basis": "É categoria expressamente prevista."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "Qual destas categorias também integra a Administração Indireta?",
+      "options": [
+        "Setor interno de protocolo ministerial",
+        "Empresa pública",
+        "Ministério da Justiça",
+        "Gabinete presidencial"
+      ],
+      "correct": 1,
+      "comments": [
+        "É unidade interna.",
+        "É categoria prevista no decreto-lei.",
+        "Integra a direta.",
+        "É unidade da direta."
+      ],
+      "memo": "Empresa pública — É categoria prevista no decreto-lei.",
+      "reference": "DL 200/1967, art. 4º, II, b",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "DL 200/1967, art. 4º, II, b",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 1,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm",
+              "reference": "DL 200/1967, art. 4º, II, b",
+              "basis": "É categoria prevista no decreto-lei."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "A sociedade de economia mista pertence a qual administração?",
+      "options": [
+        "Judiciária exclusivamente",
+        "Privada sem vínculo estatal",
+        "Indireta",
+        "Direta"
+      ],
+      "correct": 2,
+      "comments": [
+        "Não existe essa classificação necessária.",
+        "A categoria possui controle estatal conforme a lei.",
+        "É uma das entidades expressamente listadas.",
+        "Não integra a direta como mero órgão."
+      ],
+      "memo": "Indireta — É uma das entidades expressamente listadas.",
+      "reference": "DL 200/1967, art. 4º, II, c",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "DL 200/1967, art. 4º, II, c",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 2,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm",
+              "reference": "DL 200/1967, art. 4º, II, c",
+              "basis": "É uma das entidades expressamente listadas."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "As fundações públicas estão incluídas na Administração Indireta federal?",
+      "options": [
+        "Não, nunca",
+        "Apenas quando estrangeiras",
+        "Somente quando órgãos ministeriais",
+        "Sim"
+      ],
+      "correct": 3,
+      "comments": [
+        "Contraria a previsão expressa.",
+        "Não é requisito legal.",
+        "São categoria de entidades.",
+        "A alínea d as inclui."
+      ],
+      "memo": "Sim — A alínea d as inclui.",
+      "reference": "DL 200/1967, art. 4º, II, d",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "DL 200/1967, art. 4º, II, d",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 3,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm",
+              "reference": "DL 200/1967, art. 4º, II, d",
+              "basis": "A alínea d as inclui."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "O que significa órgão na Lei 9.784?",
+      "options": [
+        "Unidade de atuação da estrutura administrativa",
+        "Pessoa jurídica autônoma necessariamente",
+        "Pessoa física particular",
+        "Contrato de prestação de serviço"
+      ],
+      "correct": 0,
+      "comments": [
+        "A definição abrange estruturas direta e indireta.",
+        "Essa característica define entidade.",
+        "Não é a definição de órgão.",
+        "Não é unidade administrativa."
+      ],
+      "memo": "Unidade de atuação da estrutura administrativa — A definição abrange estruturas direta e indireta.",
+      "reference": "Lei 9.784/1999, art. 1º, § 2º, I",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 1º, § 2º, I",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 0,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 1º, § 2º, I",
+              "basis": "A definição abrange estruturas direta e indireta."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "Na Lei 9.784, entidade é unidade dotada de quê?",
+      "options": [
+        "Apenas chefia",
+        "Personalidade jurídica",
+        "Somente carimbo oficial",
+        "Apenas sala física"
+      ],
+      "correct": 1,
+      "comments": [
+        "Não basta à definição legal.",
+        "É o critério expresso de entidade.",
+        "Não confere personalidade.",
+        "Não caracteriza entidade."
+      ],
+      "memo": "Personalidade jurídica — É o critério expresso de entidade.",
+      "reference": "Lei 9.784/1999, art. 1º, § 2º, II",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 1º, § 2º, II",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 1,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 1º, § 2º, II",
+              "basis": "É o critério expresso de entidade."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "Quem é autoridade para fins da Lei 9.784?",
+      "options": [
+        "Toda empresa privada",
+        "Qualquer visitante de órgão",
+        "Agente público ou servidor com poder de decisão",
+        "Qualquer cidadão sem atribuição pública"
+      ],
+      "correct": 2,
+      "comments": [
+        "Não é servidor ou agente nessa definição.",
+        "Não possui poder de decisão por esse motivo.",
+        "É a definição legal.",
+        "Não possui necessariamente poder decisório."
+      ],
+      "memo": "Agente público ou servidor com poder de decisão — É a definição legal.",
+      "reference": "Lei 9.784/1999, art. 1º, § 2º, III",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 1º, § 2º, III",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 2,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 1º, § 2º, III",
+              "basis": "É a definição legal."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "A Administração Indireta federal vincula-se a qual ministério?",
+      "options": [
+        "A qualquer ministério aleatório",
+        "Sempre ao da Defesa",
+        "A nenhum ministério em hipótese alguma",
+        "Ao da área de sua atividade principal"
+      ],
+      "correct": 3,
+      "comments": [
+        "A área de competência orienta a vinculação.",
+        "Não há essa regra geral.",
+        "O decreto-lei prevê vinculação.",
+        "É o critério expresso de vinculação."
+      ],
+      "memo": "Ao da área de sua atividade principal — É o critério expresso de vinculação.",
+      "reference": "DL 200/1967, art. 4º, parágrafo único",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "DL 200/1967, art. 4º, parágrafo único",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 3,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm",
+              "reference": "DL 200/1967, art. 4º, parágrafo único",
+              "basis": "É o critério expresso de vinculação."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "Para que a autarquia é criada segundo o DL 200?",
+      "options": [
+        "Executar atividades típicas da Administração Pública",
+        "Exercer apenas atividade eleitoral privada",
+        "Substituir todos os Poderes",
+        "Administrar exclusivamente interesses familiares"
+      ],
+      "correct": 0,
+      "comments": [
+        "A lei prevê gestão descentralizada para essas atividades.",
+        "Não é a finalidade definida.",
+        "Não é entidade com essa finalidade.",
+        "Não corresponde a atividade típica administrativa."
+      ],
+      "memo": "Executar atividades típicas da Administração Pública — A lei prevê gestão descentralizada para essas atividades.",
+      "reference": "DL 200/1967, art. 5º, I",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "DL 200/1967, art. 5º, I",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 0,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm",
+              "reference": "DL 200/1967, art. 5º, I",
+              "basis": "A lei prevê gestão descentralizada para essas atividades."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "Qual diploma estabelece normas gerais de processo administrativo federal direto e indireto?",
+      "options": [
+        "Código Eleitoral",
+        "Lei 9.784/1999",
+        "Código Penal",
+        "Lei de Registros Públicos"
+      ],
+      "correct": 1,
+      "comments": [
+        "Trata de matéria eleitoral.",
+        "Seu art. 1º define esse âmbito.",
+        "Não é o diploma geral de processo administrativo.",
+        "Disciplina registros, não esse processo geral."
+      ],
+      "memo": "Lei 9.784/1999 — Seu art. 1º define esse âmbito.",
+      "reference": "Lei 9.784/1999, art. 1º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 1º",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 1,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 1º",
+              "basis": "Seu art. 1º define esse âmbito."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceito de administração pública",
+      "level": "Fácil",
+      "question": "A função administrativa pode ser desempenhada por órgãos do Legislativo e Judiciário federais?",
+      "options": [
+        "Somente fora do Brasil",
+        "Somente mediante eleição",
+        "Sim",
+        "Não, só o Executivo exerce qualquer administração"
+      ],
+      "correct": 2,
+      "comments": [
+        "Não há essa condição territorial.",
+        "Não depende de eleição.",
+        "A Lei 9.784 prevê sua aplicação nessa situação.",
+        "Os outros Poderes também administram."
+      ],
+      "memo": "Sim — A Lei 9.784 prevê sua aplicação nessa situação.",
+      "reference": "Lei 9.784/1999, art. 1º, § 1º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 1º, § 1º",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 2,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 1º, § 1º",
+              "basis": "A Lei 9.784 prevê sua aplicação nessa situação."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
