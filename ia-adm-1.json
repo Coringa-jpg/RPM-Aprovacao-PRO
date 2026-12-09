@@ -1,0 +1,589 @@
+{
+  "questions": [
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "Em que ano foi editado o Decreto-Lei 200, marco da reforma administrativa federal?",
+      "options": [
+        "1967",
+        "1988",
+        "1999",
+        "2002"
+      ],
+      "correct": 0,
+      "comments": [
+        "1967 é o ano da edição.",
+        "Ano da Constituição atual.",
+        "Ano da Lei 9.784.",
+        "Não corresponde ao decreto-lei."
+      ],
+      "memo": "1967 — 1967 é o ano da edição.",
+      "reference": "DL 200/1967, ementa",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "DL 200/1967, ementa",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 0,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm",
+              "reference": "DL 200/1967, ementa",
+              "basis": "1967 é o ano da edição."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "Qual a finalidade expressa do Decreto-Lei 200/1967?",
+      "options": [
+        "Disciplinar eleições municipais",
+        "Organizar a Administração Federal",
+        "Regular casamentos",
+        "Instituir o Código Penal"
+      ],
+      "correct": 1,
+      "comments": [
+        "Não é norma eleitoral.",
+        "O diploma estabelece diretrizes administrativas.",
+        "Matéria civil.",
+        "Não é norma penal geral."
+      ],
+      "memo": "Organizar a Administração Federal — O diploma estabelece diretrizes administrativas.",
+      "reference": "DL 200/1967, ementa",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "DL 200/1967, ementa",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 1,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del0200.htm",
+              "reference": "DL 200/1967, ementa",
+              "basis": "O diploma estabelece diretrizes administrativas."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "Quais são os três Poderes da União?",
+      "options": [
+        "Judiciário, Senado e Câmara",
+        "União, estados e municípios",
+        "Legislativo, Executivo e Judiciário",
+        "Executivo, Ministério Público e polícia"
+      ],
+      "correct": 2,
+      "comments": [
+        "Câmara e Senado integram o Legislativo.",
+        "São entes federativos, não Poderes.",
+        "A Constituição prevê esses três Poderes.",
+        "MP e polícia não são Poderes autônomos do art. 2º."
+      ],
+      "memo": "Legislativo, Executivo e Judiciário — A Constituição prevê esses três Poderes.",
+      "reference": "CF, art. 2º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "CF, art. 2º",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 2,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm",
+              "reference": "CF, art. 2º",
+              "basis": "A Constituição prevê esses três Poderes."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "Como devem relacionar-se os Poderes da União?",
+      "options": [
+        "Com submissão geral ao Executivo",
+        "Sem qualquer controle recíproco",
+        "Com fusão permanente",
+        "Com independência e harmonia"
+      ],
+      "correct": 3,
+      "comments": [
+        "Não há subordinação geral.",
+        "Independência não exclui controles constitucionais.",
+        "A Constituição distingue os Poderes.",
+        "É a relação constitucionalmente prevista."
+      ],
+      "memo": "Com independência e harmonia — É a relação constitucionalmente prevista.",
+      "reference": "CF, art. 2º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "CF, art. 2º",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 3,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm",
+              "reference": "CF, art. 2º",
+              "basis": "É a relação constitucionalmente prevista."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "Quem exerce a direção superior da Administração Federal com auxílio dos ministros?",
+      "options": [
+        "Presidente da República",
+        "Presidente do STF",
+        "Presidente do Senado",
+        "Procurador-Geral da República"
+      ],
+      "correct": 0,
+      "comments": [
+        "É atribuição constitucional do Presidente.",
+        "Não dirige a Administração Federal em geral.",
+        "Sua competência não inclui essa direção.",
+        "Exerce outras atribuições."
+      ],
+      "memo": "Presidente da República — É atribuição constitucional do Presidente.",
+      "reference": "CF, art. 84, II",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "CF, art. 84, II",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 0,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm",
+              "reference": "CF, art. 84, II",
+              "basis": "É atribuição constitucional do Presidente."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "O Legislativo federal pode exercer função administrativa?",
+      "options": [
+        "Somente em estado de sítio",
+        "Sim, na gestão de seus próprios serviços",
+        "Não, em nenhuma hipótese",
+        "Somente mediante sentença judicial"
+      ],
+      "correct": 1,
+      "comments": [
+        "Não depende de medida excepcional.",
+        "A lei reconhece essa função nos órgãos legislativos.",
+        "Há atividades administrativas internas.",
+        "Sentença não é requisito geral."
+      ],
+      "memo": "Sim, na gestão de seus próprios serviços — A lei reconhece essa função nos órgãos legislativos.",
+      "reference": "Lei 9.784/1999, art. 1º, § 1º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 1º, § 1º",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 1,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 1º, § 1º",
+              "basis": "A lei reconhece essa função nos órgãos legislativos."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "A Lei 9.784 aplica-se ao Judiciário da União quando ele exerce qual função?",
+      "options": [
+        "Apenas eleitoral",
+        "Exclusivamente legislativa",
+        "Administrativa",
+        "Apenas jurisdicional"
+      ],
+      "correct": 2,
+      "comments": [
+        "Não há essa limitação.",
+        "Não é o critério previsto.",
+        "A aplicação alcança essa atividade.",
+        "O dispositivo trata da função administrativa."
+      ],
+      "memo": "Administrativa — A aplicação alcança essa atividade.",
+      "reference": "Lei 9.784/1999, art. 1º, § 1º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 1º, § 1º",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 2,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 1º, § 1º",
+              "basis": "A aplicação alcança essa atividade."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "Qual instrumento o Presidente pode expedir para a fiel execução da lei?",
+      "options": [
+        "Sentença penal",
+        "Emenda constitucional unilateral",
+        "Parecer de particular vinculante",
+        "Decreto regulamentar"
+      ],
+      "correct": 3,
+      "comments": [
+        "É ato jurisdicional.",
+        "Emendas exigem procedimento próprio.",
+        "Não substitui a competência presidencial.",
+        "O poder regulamentar serve à execução legal."
+      ],
+      "memo": "Decreto regulamentar — O poder regulamentar serve à execução legal.",
+      "reference": "CF, art. 84, IV",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "CF, art. 84, IV",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 3,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm",
+              "reference": "CF, art. 84, IV",
+              "basis": "O poder regulamentar serve à execução legal."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "Um decreto regulamentar pode, por si só, substituir a lei que regulamenta?",
+      "options": [
+        "Não",
+        "Sim, sempre",
+        "Sim, se for mais recente",
+        "Sim, se publicado na imprensa"
+      ],
+      "correct": 0,
+      "comments": [
+        "Sua função é assegurar a execução da lei.",
+        "O regulamento não possui poder geral de revogar a lei.",
+        "A data não supera a hierarquia normativa.",
+        "Publicação não altera a natureza do ato."
+      ],
+      "memo": "Não — Sua função é assegurar a execução da lei.",
+      "reference": "CF, art. 84, IV",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "CF, art. 84, IV",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 0,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm",
+              "reference": "CF, art. 84, IV",
+              "basis": "Sua função é assegurar a execução da lei."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "Qual norma superior vincula a Administração Pública brasileira?",
+      "options": [
+        "Costume contrário à Constituição",
+        "Constituição Federal",
+        "Regulamento interno de empresa privada",
+        "Opinião pessoal do gestor"
+      ],
+      "correct": 1,
+      "comments": [
+        "Não prevalece sobre a Constituição.",
+        "O art. 37 estabelece normas constitucionais para a Administração.",
+        "Não tem supremacia constitucional.",
+        "Não constitui norma superior."
+      ],
+      "memo": "Constituição Federal — O art. 37 estabelece normas constitucionais para a Administração.",
+      "reference": "CF, art. 37, caput",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "CF, art. 37, caput",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 1,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm",
+              "reference": "CF, art. 37, caput",
+              "basis": "O art. 37 estabelece normas constitucionais para a Administração."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "Segundo a LINDB, diante de omissão legal, qual recurso interpretativo pode o juiz utilizar?",
+      "options": [
+        "Revogação automática da Constituição",
+        "Desconsideração de toda norma vigente",
+        "Analogia",
+        "Preferência pessoal irrestrita"
+      ],
+      "correct": 2,
+      "comments": [
+        "Não é técnica de integração.",
+        "A omissão não autoriza isso.",
+        "A LINDB prevê analogia, costumes e princípios gerais.",
+        "Não é o critério legal."
+      ],
+      "memo": "Analogia — A LINDB prevê analogia, costumes e princípios gerais.",
+      "reference": "LINDB, art. 4º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "LINDB, art. 4º",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 2,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del4657compilado.htm",
+              "reference": "LINDB, art. 4º",
+              "basis": "A LINDB prevê analogia, costumes e princípios gerais."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "A LINDB admite costumes como recurso de integração diante de omissão legal?",
+      "options": [
+        "Não, em qualquer situação",
+        "Somente se criados por decreto",
+        "Somente em matéria eleitoral",
+        "Sim"
+      ],
+      "correct": 3,
+      "comments": [
+        "A lei expressamente os prevê.",
+        "Não há essa exigência no artigo.",
+        "O dispositivo não impõe essa restrição.",
+        "O art. 4º inclui os costumes."
+      ],
+      "memo": "Sim — O art. 4º inclui os costumes.",
+      "reference": "LINDB, art. 4º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "LINDB, art. 4º",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 3,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del4657compilado.htm",
+              "reference": "LINDB, art. 4º",
+              "basis": "O art. 4º inclui os costumes."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "Qual elemento também integra a solução de omissões legais prevista na LINDB?",
+      "options": [
+        "Princípios gerais de direito",
+        "Interesse privado do julgador",
+        "Notícia de jornal",
+        "Ordem verbal de pessoa estranha ao processo"
+      ],
+      "correct": 0,
+      "comments": [
+        "São expressamente indicados.",
+        "Não é fonte de integração legal.",
+        "Não é critério previsto.",
+        "Não constitui fonte jurídica válida."
+      ],
+      "memo": "Princípios gerais de direito — São expressamente indicados.",
+      "reference": "LINDB, art. 4º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "LINDB, art. 4º",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 0,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del4657compilado.htm",
+              "reference": "LINDB, art. 4º",
+              "basis": "São expressamente indicados."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "Na aplicação da lei, o juiz deve considerar quais elementos segundo a LINDB?",
+      "options": [
+        "Preferência partidária",
+        "Finalidade social e bem comum",
+        "Somente vantagens individuais do julgador",
+        "Apenas a data de nascimento das partes"
+      ],
+      "correct": 1,
+      "comments": [
+        "Não é critério jurídico.",
+        "São critérios legais de aplicação.",
+        "Não são critérios legais.",
+        "Não é o parâmetro geral."
+      ],
+      "memo": "Finalidade social e bem comum — São critérios legais de aplicação.",
+      "reference": "LINDB, art. 5º",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "LINDB, art. 5º",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 1,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/decreto-lei/del4657compilado.htm",
+              "reference": "LINDB, art. 5º",
+              "basis": "São critérios legais de aplicação."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Conceitos iniciais de Direito Administrativo - Histórico, Funções de Estado e Fontes",
+      "level": "Fácil",
+      "question": "A competência presidencial para regulamentar leis está prevista em qual fonte normativa?",
+      "options": [
+        "Contrato privado",
+        "Costume municipal",
+        "Constituição Federal",
+        "Código de Ética de empresa"
+      ],
+      "correct": 2,
+      "comments": [
+        "Não atribui competência constitucional.",
+        "Não é o fundamento da atribuição federal.",
+        "O art. 84, IV, atribui essa competência.",
+        "Não é a fonte constitucional."
+      ],
+      "memo": "Constituição Federal — O art. 84, IV, atribui essa competência.",
+      "reference": "CF, art. 84, IV",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "CF, art. 84, IV",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 2,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://planalto.gov.br/ccivil_03/constituicao/constituicaocompilado.htm",
+              "reference": "CF, art. 84, IV",
+              "basis": "O art. 84, IV, atribui essa competência."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
