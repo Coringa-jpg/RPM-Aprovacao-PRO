@@ -10,10 +10,10 @@ services:
       - key: RPM_HOSTED
         value: "1"
       - key: RPM_MAX_JOBS_DAY
-        value: "12"
+        value: "3"
       - key: RPM_AUDIT_TOKEN
         generateValue: true
-      - key: OPENAI_API_KEY
+      - key: GEMINI_API_KEY
         sync: false
-      - key: OPENAI_MODEL
-        sync: false
+      - key: RPM_GEMINI_CALLS_DAY
+        value: "10"
