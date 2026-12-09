@@ -1,0 +1,589 @@
+{
+  "questions": [
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "No processo administrativo federal, a atuação deve observar a lei e o quê?",
+      "options": [
+        "O Direito",
+        "O interesse pessoal da autoridade",
+        "A vontade do contratado",
+        "A opinião da maioria nas redes"
+      ],
+      "correct": 0,
+      "comments": [
+        "A atuação é vinculada à lei e ao Direito.",
+        "Não é o parâmetro legal.",
+        "Não substitui a legalidade.",
+        "Não é fundamento jurídico."
+      ],
+      "memo": "O Direito — A atuação é vinculada à lei e ao Direito.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, I",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, I",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 0,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, I",
+              "basis": "A atuação é vinculada à lei e ao Direito."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "Qual finalidade deve orientar a atuação administrativa federal?",
+      "options": [
+        "Promoção eleitoral do servidor",
+        "Interesse geral",
+        "Benefício pessoal do gestor",
+        "Lucro particular obrigatório"
+      ],
+      "correct": 1,
+      "comments": [
+        "Contraria a objetividade administrativa.",
+        "A lei exige atendimento a fins de interesse geral.",
+        "Desvia a finalidade pública.",
+        "Não é a finalidade geral."
+      ],
+      "memo": "Interesse geral — A lei exige atendimento a fins de interesse geral.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, II",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, II",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 1,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, II",
+              "basis": "A lei exige atendimento a fins de interesse geral."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "Pode a autoridade renunciar livremente a competências administrativas?",
+      "options": [
+        "Sim, por conveniência pessoal",
+        "Sim, sem fundamento",
+        "Não, salvo autorização legal",
+        "Sim, a qualquer momento"
+      ],
+      "correct": 2,
+      "comments": [
+        "A vontade pessoal não basta.",
+        "A renúncia exige amparo legal.",
+        "A renúncia é vedada, ressalvada autorização em lei.",
+        "Não existe liberdade geral de renúncia."
+      ],
+      "memo": "Não, salvo autorização legal — A renúncia é vedada, ressalvada autorização em lei.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, II",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, II",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 2,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, II",
+              "basis": "A renúncia é vedada, ressalvada autorização em lei."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "Qual conduta viola a objetividade administrativa?",
+      "options": [
+        "Decisão baseada em critérios públicos",
+        "Atendimento a fins gerais",
+        "Observância da lei",
+        "Promoção pessoal de autoridade"
+      ],
+      "correct": 3,
+      "comments": [
+        "É compatível com a objetividade.",
+        "É finalidade prevista.",
+        "É exigência legal.",
+        "A lei a veda no atendimento do interesse público."
+      ],
+      "memo": "Promoção pessoal de autoridade — A lei a veda no atendimento do interesse público.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, III",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, III",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 3,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, III",
+              "basis": "A lei a veda no atendimento do interesse público."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "Qual padrão ético deve orientar a Administração?",
+      "options": [
+        "Probidade e boa-fé",
+        "Deslealdade",
+        "Favorecimento pessoal",
+        "Ocultação arbitrária"
+      ],
+      "correct": 0,
+      "comments": [
+        "São critérios expressos.",
+        "Contraria a boa-fé.",
+        "Contraria a objetividade.",
+        "Não é padrão ético legal."
+      ],
+      "memo": "Probidade e boa-fé — São critérios expressos.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, IV",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, IV",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 0,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, IV",
+              "basis": "São critérios expressos."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "A divulgação oficial de atos administrativos admite exceções?",
+      "options": [
+        "Sim, para toda decisão desfavorável",
+        "Sim, nas hipóteses constitucionais de sigilo",
+        "Não, jamais",
+        "Sim, por mero capricho"
+      ],
+      "correct": 1,
+      "comments": [
+        "O resultado não autoriza sigilo geral.",
+        "A lei ressalva o sigilo constitucional.",
+        "Há hipóteses legítimas de sigilo.",
+        "Sigilo exige fundamento jurídico."
+      ],
+      "memo": "Sim, nas hipóteses constitucionais de sigilo — A lei ressalva o sigilo constitucional.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, V",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, V",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 1,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, V",
+              "basis": "A lei ressalva o sigilo constitucional."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "Uma restrição administrativa pode exceder o necessário ao interesse público?",
+      "options": [
+        "Sim, se for mais cara",
+        "Sim, sem justificar",
+        "Não",
+        "Sim, sempre"
+      ],
+      "correct": 2,
+      "comments": [
+        "O custo não legitima excesso.",
+        "A decisão deve ter fundamento.",
+        "A lei exige adequação entre meios e fins.",
+        "A medida excessiva é vedada."
+      ],
+      "memo": "Não — A lei exige adequação entre meios e fins.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, VI",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, VI",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 2,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, VI",
+              "basis": "A lei exige adequação entre meios e fins."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "O que deve ser indicado na fundamentação da decisão administrativa?",
+      "options": [
+        "Somente a assinatura",
+        "Apenas a opinião pessoal",
+        "Apenas a data",
+        "Pressupostos de fato e de direito"
+      ],
+      "correct": 3,
+      "comments": [
+        "Não substitui os fundamentos.",
+        "Não é fundamentação jurídica.",
+        "Não esclarece as razões da decisão.",
+        "São elementos exigidos pela lei."
+      ],
+      "memo": "Pressupostos de fato e de direito — São elementos exigidos pela lei.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, VII",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, VII",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 3,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, VII",
+              "basis": "São elementos exigidos pela lei."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "As formalidades essenciais aos direitos do administrado devem ser observadas?",
+      "options": [
+        "Sim",
+        "Não, são sempre dispensáveis",
+        "Somente se houver contrato privado",
+        "Somente em eleição"
+      ],
+      "correct": 0,
+      "comments": [
+        "Protegem os direitos do administrado.",
+        "A lei determina sua observância.",
+        "Não depende de contrato.",
+        "Não há essa limitação."
+      ],
+      "memo": "Sim — Protegem os direitos do administrado.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, VIII",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, VIII",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 0,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, VIII",
+              "basis": "Protegem os direitos do administrado."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "Qual forma deve ser adotada no processo administrativo federal?",
+      "options": [
+        "Secreta em todos os casos",
+        "Simples, mas suficiente para garantir segurança e direitos",
+        "Complexa por obrigação",
+        "Informal sem qualquer garantia"
+      ],
+      "correct": 1,
+      "comments": [
+        "Não há sigilo geral.",
+        "A simplificação não elimina garantias.",
+        "A lei recomenda simplicidade suficiente.",
+        "Os direitos devem ser preservados."
+      ],
+      "memo": "Simples, mas suficiente para garantir segurança e direitos — A simplificação não elimina garantias.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, IX",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, IX",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 1,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, IX",
+              "basis": "A simplificação não elimina garantias."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "Em processo federal que pode resultar em sanção, qual direito deve ser garantido?",
+      "options": [
+        "Ser impedido de recorrer em qualquer caso",
+        "Ter sanção sem defesa",
+        "Produzir provas",
+        "Não receber comunicação"
+      ],
+      "correct": 2,
+      "comments": [
+        "A lei assegura recursos nos termos aplicáveis.",
+        "Contraria as garantias processuais.",
+        "A lei assegura a produção probatória.",
+        "A comunicação é garantida."
+      ],
+      "memo": "Produzir provas — A lei assegura a produção probatória.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, X",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, X",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 2,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, X",
+              "basis": "A lei assegura a produção probatória."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "Qual regra rege despesas processuais administrativas federais?",
+      "options": [
+        "Cobrança livre pela autoridade",
+        "Cobrança obrigatória em todo processo",
+        "Fixação por interesse pessoal",
+        "Cobrança proibida, salvo previsão legal"
+      ],
+      "correct": 3,
+      "comments": [
+        "Depende de previsão legal.",
+        "Não é a regra.",
+        "Não constitui fundamento legal.",
+        "É a regra expressa."
+      ],
+      "memo": "Cobrança proibida, salvo previsão legal — É a regra expressa.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, XI",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, XI",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 3,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, XI",
+              "basis": "É a regra expressa."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "A Administração pode impulsionar o processo de ofício?",
+      "options": [
+        "Sim, sem excluir a atuação dos interessados",
+        "Não, depende sempre de pedido",
+        "Somente mediante autorização judicial",
+        "Somente após o processo acabar"
+      ],
+      "correct": 0,
+      "comments": [
+        "A lei reconhece a impulsão oficial.",
+        "A atuação de ofício é admitida.",
+        "Não é requisito geral.",
+        "O impulso ocorre durante o processo."
+      ],
+      "memo": "Sim, sem excluir a atuação dos interessados — A lei reconhece a impulsão oficial.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, XII",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, XII",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 0,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, XII",
+              "basis": "A lei reconhece a impulsão oficial."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "Uma nova interpretação administrativa pode retroagir segundo a Lei 9.784?",
+      "options": [
+        "Sim, sem qualquer limite",
+        "Não",
+        "Sim, obrigatoriamente",
+        "Sim, por interesse privado"
+      ],
+      "correct": 1,
+      "comments": [
+        "Contraria a regra expressa.",
+        "A lei veda a aplicação retroativa da nova interpretação.",
+        "A retroatividade é vedada.",
+        "Não constitui exceção legal."
+      ],
+      "memo": "Não — A lei veda a aplicação retroativa da nova interpretação.",
+      "reference": "Lei 9.784/1999, art. 2º, parágrafo único, XIII",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 2º, parágrafo único, XIII",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 1,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 2º, parágrafo único, XIII",
+              "basis": "A lei veda a aplicação retroativa da nova interpretação."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "subject": "Direito Administrativo",
+      "topic": "Regime jurídico administrativo",
+      "level": "Fácil",
+      "question": "A competência administrativa é, em regra, renunciável?",
+      "options": [
+        "Sim, por vontade do interessado",
+        "Sim, por qualquer contrato",
+        "Não; admite delegação e avocação nos casos legais",
+        "Sim, sem limites"
+      ],
+      "correct": 2,
+      "comments": [
+        "A vontade do interessado não altera a competência.",
+        "O contrato não substitui as hipóteses legais.",
+        "A competência é irrenunciável, com essas ressalvas.",
+        "Contraria a regra."
+      ],
+      "memo": "Não; admite delegação e avocação nos casos legais — A competência é irrenunciável, com essas ressalvas.",
+      "reference": "Lei 9.784/1999, art. 11",
+      "origin": {
+        "kind": "ai",
+        "model": "ChatGPT",
+        "reference": "Lei 9.784/1999, art. 11",
+        "audit": {
+          "status": "reviewed_curated",
+          "date": "2026-12-09",
+          "correct": 2,
+          "method": "Conferência editorial nesta sessão com texto oficial; não é auditoria independente via API.",
+          "sources": [
+            {
+              "url": "https://www.planalto.gov.br/ccivil_03/leis/l9784.htm",
+              "reference": "Lei 9.784/1999, art. 11",
+              "basis": "A competência é irrenunciável, com essas ressalvas."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
