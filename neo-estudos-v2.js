@@ -352,8 +352,34 @@ function aiCandidate(x){return {subject:discipline(x.subject),topic:canonical(x.
 function savePending(items){let a=new Map(pending.filter(aiShape).map(x=>[candidateKey(x),x]));for(let x of items)if(aiShape(x))a.set(candidateKey(x),aiCandidate(x));let values=[...a.values()];if(!write(pendingKey,values))throw Error('Não foi possível salvar os candidatos pendentes.');pending=values}
 function candidatesFor(subject,topic,l){let k=topicKey(subject,topic);return [...new Map([...pending,...imported.filter(x=>originMeta(x).kind==='ai'&&!auditOK(originMeta(x).audit,x.correct))].filter(x=>aiShape(x)&&x.level===l&&topicKey(x.subject,x.topic)===k).map(x=>[candidateKey(x),aiCandidate(x)])).values()]}
 function auditEnabled(){return $('auditEnabled').checked&&$('auditToken').value.length>=16}
-async function auditRequest(path,data){if(!auditEnabled())throw Error('Configure e autorize o verificador jurídico em Configurações.');let endpoint=new URL($('auditEndpoint').value||'http://127.0.0.1:8765');if(endpoint.username||endpoint.password||endpoint.search||endpoint.hash||!(endpoint.protocol==='https:'||(endpoint.protocol==='http:'&&['127.0.0.1','localhost'].includes(endpoint.hostname))))throw Error('Use o endereço local ou um serviço HTTPS confiável.');let response=await fetch(endpoint.href.replace(/\/$/,'')+'/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-RPM-Token':$('auditToken').value},body:JSON.stringify(data),cache:'no-store'});if(!response.ok)throw Error('Verificador indisponível ou rejeitou a solicitação ('+response.status+').');return response.json()}
-$('auditTest').onclick=async()=>{try{let a=await auditRequest('health',{});$('auditConnection').textContent=a.ok?'Conexão local confirmada.':'Resposta inesperada.'}catch(e){$('auditConnection').textContent=e.message+' O serviço deve rodar no mesmo dispositivo; o navegador pode bloquear acesso local.'}};
+async function auditRequest(path,data){
+ if(!auditEnabled())throw Error('Configure e autorize o gerador de IA em Configurações.');
+ let endpoint=new URL($('auditEndpoint').value||'http://127.0.0.1:8765');
+ if(endpoint.username||endpoint.password||endpoint.search||endpoint.hash||!(endpoint.protocol==='https:'||(endpoint.protocol==='http:'&&['127.0.0.1','localhost'].includes(endpoint.hostname))))throw Error('Use o endereço local ou um serviço HTTPS confiável.');
+ const base=endpoint.href.replace(/\/$/,''),token=$('auditToken').value;
+ async function post(route,payload){
+  let response;
+  try{response=await fetch(base+'/'+route,{method:'POST',headers:{'Content-Type':'application/json','X-RPM-Token':token},body:JSON.stringify(payload),cache:'no-store',signal:AbortSignal.timeout(45000)})}
+  catch{throw Error('Não foi possível alcançar o servidor. Confira o endereço HTTPS, se o serviço está ativo e a conexão de internet.')}
+  let body;try{body=await response.json()}catch{throw Error('Servidor não retornou JSON válido.')}
+  if(!response.ok)throw Error(response.status===403?'Código de acesso incorreto ou origem não autorizada.':body.error||('Falha do servidor: '+response.status));
+  return body;
+ }
+ let health=await post('health',{});
+ if(path==='health')return health;
+ if(!health.jobs)throw Error('Atualize o servidor Python para a versão com fila de geração.');
+ let job=await post('job',{route:path,data});
+ if(!job.job)throw Error('Servidor não identificou o lote.');
+ for(let i=0;i<600;i++){
+  await new Promise(resolve=>setTimeout(resolve,3000));
+  let state=await post('job-status',{job:job.job});
+  if(state.state==='done')return state.result;
+  if(state.state==='error')throw Error(state.error);
+  if(state.state!=='running')throw Error('Estado de lote inválido.');
+ }
+ throw Error('A consulta excedeu o limite de espera. Verifique o serviço antes de repetir a geração.');
+}
+$('auditTest').onclick=async()=>{let btn=$('auditTest');btn.disabled=true;$('auditConnection').textContent='Verificando servidor e código de acesso…';try{let a=await auditRequest('health',{});$('auditConnection').textContent=a.ok?(a.jobs?'Servidor conectado e fila disponível. '+(a.api_configured?'Configuração da API presente; créditos e modelo ainda não testados.':'API não configurada.'):'Servidor antigo: atualize o Python.'):'Resposta inesperada.'}catch(e){$('auditConnection').textContent=e.message}finally{btn.disabled=false}};
 let auditBusy=false;
 async function reviewAndImport(items){if(auditBusy)throw Error('Uma conferência já está em andamento.');let approvedKeys=new Set(imported.filter(x=>originMeta(x).kind==='ai'&&auditOK(originMeta(x).audit,x.correct)).map(candidateKey));let clean=[...new Map(items.filter(aiShape).map(x=>[candidateKey(x),aiCandidate(x)])).values()].filter(x=>!approvedKeys.has(candidateKey(x))&&monthAuthorized(x.subject,x.topic,x.level));if(!clean.length){$('auditStatus').textContent='Nenhuma candidata nova de tópico autorizado. Questões já aprovadas não são duplicadas.';return 0}savePending(clean);if(!auditEnabled()){$('auditStatus').textContent=clean.length+' candidatas aguardando conferência jurídica. Nenhuma questão liberada.';refresh();return 0}
  auditBusy=true;let count=0,rejected=0;
