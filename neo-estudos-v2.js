@@ -548,7 +548,7 @@ function openPackageDB(){
   request.onupgradeneeded=()=>{let db=request.result;if(!db.objectStoreNames.contains('questions'))db.createObjectStore('questions',{keyPath:'id'})};
   request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(Error('Não foi possível abrir a reserva local.'));
   request.onblocked=()=>reject(Error('Feche outras abas do RPM e tente novamente.'));
- });return packageDB
+ });packageDB=packageDB.catch(e=>{packageDB=null;throw e});return packageDB
 }
 async function readPackageDB(){
  const db=await openPackageDB();return new Promise((resolve,reject)=>{let tx=db.transaction('questions','readonly'),req=tx.objectStore('questions').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(Error('Falha ao ler a reserva.'))})
@@ -611,9 +611,9 @@ async function receivePackages(texts){
   const existing=new Set(imported.filter(q=>originMeta(q).kind==='ai'&&auditOK(originMeta(q).audit,q.correct)).map(candidateKey));
   for(const raw of texts){try{let arr=parsePackage(raw),records=new Map;for(let i=0;i<arr.length;i++){try{let x=packageRecord(arr[i]);if(records.has(x.id)||existing.has(x.id)){duplicates++;continue}records.set(x.id,x)}catch(e){invalid++;if(details.length<5)details.push('Item '+(i+1)+': '+e.message)}}let result=await writePackageDB([...records.values()]);received+=result.added;duplicates+=result.duplicates}catch(e){if(details.length<5)details.push(e.message);invalid++}}
   await reloadPackageDB();$('packageStatus').textContent=received+' recebidas e classificadas na reserva · '+duplicates+' duplicadas ignoradas · '+invalid+' inválidas. '+details.join(' ')+' Nenhuma questão é liberada sem conferência.';
- }finally{packageBusy=false;refresh()}
- // One bounded automatic audit only after a user explicitly enabled the free provider.
- if(received&&auditEnabled()&&!auditBusy&&!directBusy){try{await auditNextPackage()}catch(e){$('packageStatus').textContent+=' Conferência pendente: '+e.message}}
+ }finally{packageBusy=false;try{refresh()}catch(e){$('packageStatus').textContent+=' Os dados gravados foram preservados; falha ao atualizar a tela: '+e.message}}
+ // Receiving does not require API access.
+ // Receiving an archive is independent of the API. Audit via the explicit control or when preparing an authorized topic.
  return received
 }
 $('packageFiles').onchange=async()=>{try{let files=[...$('packageFiles').files];if(files.some(f=>f.size>20*1024*1024))throw Error('Limite de 20 MB por arquivo. Divida pacotes grandes.');await receivePackages(await Promise.all(files.map(f=>f.text())))}catch(e){$('packageStatus').textContent=e.message}finally{$('packageFiles').value=''}};
@@ -660,6 +660,47 @@ const priorPackageRefresh=refresh;
 refresh=function(){priorPackageRefresh();renderPackages()};
 const priorPackageGo=go;
 go=function(k){priorPackageGo(k);if(k==='library')reloadPackageDB().catch(e=>{$('packageStatus').textContent=e.message})};
+
+// Unified JSON intake: ChatGPT packages must never go through the legacy 100-item, agenda-only importer.
+const legacyJSONHandler=$('jsonQuestions').onchange;
+function isChatPackage(p){
+ if(p?.format==='RPM-CATALOG-1'||Array.isArray(p?.disciplines)&&!p?.questions)throw Error('Este arquivo é um catálogo de assuntos, não um pacote de questões. Selecione o arquivo RPM-banco ou RPM-pacote.');
+ let a=Array.isArray(p)?p:p?.questions;
+ if(!Array.isArray(a)||!a.length)throw Error('Arquivo sem questões. Escolha um JSON com a lista questions.');
+ return p?.format==='RPM-CHATGPT-1'||a.every(x=>originMeta(x).kind==='ai');
+}
+function parseIntake(raw){return JSON.parse(raw.trim().replace(/^\uFEFF/,'').replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}
+function setIntakeMessage(msg){$('packageStatus').textContent=msg;$('jsonStatus').textContent=msg}
+async function intakeFiles(files,legacy=false){
+ if(!files.length)return;
+ if(packageBusy)throw Error('Já existe uma importação em andamento.');
+ let texts=[];
+ for(let f of files){
+  if(f.size>20*1024*1024)throw Error(f.name+': limite de 20 MB por arquivo.');
+  setIntakeMessage('Lendo '+f.name+'…');
+  let raw=typeof f.text==='function'?await f.text():await new Promise((resolve,reject)=>{let reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(Error('Não foi possível ler '+f.name));reader.readAsText(f)});
+  let p=parseIntake(raw);
+  if(!isChatPackage(p)){
+   if(legacy&&files.length===1){await legacyJSONHandler();return}
+   throw Error(f.name+': use o importador de provas para questões de origem oficial.');
+  }
+  texts.push(JSON.stringify(p));
+ }
+ setIntakeMessage('Classificando e salvando '+files.length+' arquivo(s) no navegador…');
+ // Save first, report immediately, and leave remote legal audit to its dedicated control.
+ let added=await receivePackages(texts);
+ let msg=$('packageStatus').textContent;
+ setIntakeMessage(msg);
+ if(added||packageRows.length){$('packageSubject').value='';$('packageSearch').value='';renderPackages();$('chatPackagePanel').scrollIntoView({block:'start',behavior:'smooth'})}
+}
+for(let id of ['packageFiles','jsonQuestions']){
+ $(id).onchange=async()=>{let files=Array.from($(id).files||[]);try{await intakeFiles(files,id==='jsonQuestions')}catch(e){setIntakeMessage('Falha na importação: '+e.message)}finally{$(id).value=''}};
+}
+$('packageImport').onclick=async()=>{try{let raw=$('packagePaste').value;if(!raw.trim())throw Error('Selecione um arquivo JSON ou cole o conteúdo do pacote.');if(raw.length>20*1024*1024)throw Error('Divida o pacote em arquivos menores.');if(!isChatPackage(parseIntake(raw)))throw Error('Este importador é destinado a questões originais de IA.');setIntakeMessage('Classificando e salvando pacote…');await receivePackages([raw]);$('jsonStatus').textContent=$('packageStatus').textContent;$('packagePaste').value=''}catch(e){setIntakeMessage('Falha na importação: '+e.message)}};
+const priorIntakeInventory=renderInventory;
+renderInventory=function(){priorIntakeInventory();let d=qcDisc($('inventorySubject').value);if(!d)return;let groups=[...packageGroups.values()].filter(g=>g.subject===d.name),pending=groups.reduce((n,g)=>n+g.pending.length,0),rejected=groups.reduce((n,g)=>n+g.rejected.length,0);if(pending||rejected)$('inventorySummary').textContent+=' · Reserva ChatGPT: '+pending+' aguardando conferência'+(rejected?' · '+rejected+' não aprovadas':'')+' (não são questões liberadas).';let search=norm($('inventorySearch').value),topics=d.topics.filter(t=>!search||norm(t.n+' '+t.label).includes(search));[...$('inventoryRows').querySelectorAll('.inventory-row')].forEach((row,i)=>{let t=topics[i];if(!t)return;let gs=groups.filter(g=>g.number===String(t.n)),n=gs.reduce((a,g)=>a+g.pending.length,0);if(n){let p=document.createElement('p');p.className='bank-count';p.textContent=n+' questões recebidas na reserva ChatGPT · aguardando conferência';row.append(p)}})};
+$('inventorySubject').onchange=renderInventory;$('inventorySearch').oninput=renderInventory;
+
 reloadPackageDB().then(()=>refresh()).catch(e=>{packageLoadError=e.message;renderPackages()});
 
 syncAiScope();
