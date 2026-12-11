@@ -781,6 +781,32 @@ intakeFiles=async function(files,legacy=false){
  renderInventory();renderPackages()
 };
 
+
+// Fast answer path: one durable journal/agenda update; no hidden-page reconstruction per click.
+let answeringFast=false,studyViewsDirty=false;
+const fullRefresh=refresh,fullAgendaDraw=drawAgenda,fullAgendaSummary=drawAgendaSummary;
+refresh=function(){if(answeringFast){studyViewsDirty=true;return}return fullRefresh()};
+drawAgenda=function(){if(answeringFast){studyViewsDirty=true;return}return fullAgendaDraw()};
+drawAgendaSummary=function(){if(answeringFast){studyViewsDirty=true;return}return fullAgendaSummary()};
+const fullAnswer=answer;
+answer=function(i){
+ if(answered||answeringFast||!Number.isInteger(i)||i<0||i>=currentBank()[qi]?.[2]?.length)return;
+ if(reviewRun&&(reviewPaused||reviewPhase==='rest'))return;
+ // Cross-midnight navigation must still use the existing full date guard.
+ if(scheduled&&!reviewRun&&scheduled.date<todayKey()&&$('study').classList.contains('active'))return fullAnswer(i);
+ answeringFast=true;
+ try{return fullAnswer(i)}finally{answeringFast=false}
+};
+const fastStudyGo=go;
+go=function(k){
+ if(k!=='study'&&studyViewsDirty){
+  studyViewsDirty=false;
+  // Refresh before opening other views so medals, reports and revision queues are current.
+  fullRefresh();
+ }
+ return fastStudyGo(k)
+};
+
 simpleDBReady.then(()=>refresh());
 
 syncAiScope();
