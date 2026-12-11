@@ -410,7 +410,7 @@ const oldSummaryGo=go;
 function summaryData(){let map=new Map();for(let x of journal){if(!Array.isArray(x.q)||x.q.length<6||!x.qid||!x.subject||!x.topic)continue;let item=map.get(x.qid)||{...x,attempts:0,errors:0};item.attempts++;item.errors+=x.correct?0:1;if((x.at||0)>=(item.at||0)){let n=item.attempts,e=item.errors;Object.assign(item,x,{attempts:n,errors:e})}map.set(x.qid,item)}return [...map.values()]}
 function summaryFilters(reset=false){let data=summaryData(),s=$('summarySubject'),t=$('summaryTopic'),prev=s.value,prevTopic=t.value;s.replaceChildren(new Option('Todas as estudadas',''),...[...new Set(data.map(x=>x.subject))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(x=>new Option(x,x)));if([...s.options].some(x=>x.value===prev))s.value=prev;t.replaceChildren(new Option('Todos os estudados',''),...[...new Set(data.filter(x=>!s.value||x.subject===s.value).map(x=>x.topic))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(x=>new Option(x,x)));if(!reset&&[...t.options].some(x=>x.value===prevTopic))t.value=prevTopic}
 function filteredSummary(){let s=$('summarySubject').value,t=$('summaryTopic').value,l=$('summaryLevel').value,r=$('summaryResult').value,search=norm($('summarySearch').value);return summaryData().filter(x=>(!s||x.subject===s)&&(!t||x.topic===t)&&(!l||x.level===l)&&(!r||(r==='wrong'?x.errors>0:x.correct))&&(!search||norm([x.subject,x.topic,x.q[1],...(x.q[2]||[]),...(x.q[4]||[]),x.q[5],metaForQuestion(x.q).reference||''].join(' ')).includes(search))).sort((a,b)=>a.subject.localeCompare(b.subject,'pt-BR')||topicOrder(a)-topicOrder(b)||a.topic.localeCompare(b.topic,'pt-BR')||a.level.localeCompare(b.level)||a.at-b.at)}
-function renderSummary(){summaryFilters();let a=filteredSummary(),out=$('summaryRows');out.replaceChildren();$('summaryCount').textContent=a.length?a.length+' questões únicas estudadas neste filtro.':'Nenhuma questão estudada neste filtro.';let groups=new Map();for(let x of a){let key=x.subject+'\u0000'+x.topic;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)}for(let group of groups.values()){let d=document.createElement('details');d.className='summary-group';d.open=true;let heading=document.createElement('summary');heading.textContent=group[0].subject+' · '+group[0].topic+' ('+group.length+')';d.append(heading);for(let x of group){let q=x.q,m=metaForQuestion(q),card=document.createElement('article');card.className='summary-card';let correct=q[2]?.[q[3]]||'Gabarito não disponível',com=q[4]?.[q[3]]||'';card.innerHTML='<small>'+esc(x.level)+' · '+esc(originLabel(m))+' · '+x.attempts+' tentativa(s) · '+x.errors+' erro(s)</small><p><b>'+esc(q[1])+'</b></p><p class="summary-answer">Resposta rápida: '+esc(correct)+'</p><p>'+esc(com)+'</p>'+(q[5]?'<p><b>Memorize:</b> '+esc(q[5])+'</p>':'')+(m.reference?'<p><b>Referência:</b> '+esc(m.reference)+'</p>':'')+(m.kind==='ai'&&!auditOK(m.audit,q[3])?'<p class="ai-state waiting">Questão de IA sem conferência jurídica independente.</p>':'');if(auditOK(m.audit,q[3]))for(let source of m.audit.sources){let p=document.createElement('p'),link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=source.reference;p.append(link);card.append(p)}let detail=document.createElement('details'),title=document.createElement('summary');title.textContent='Comentários de todas as alternativas';detail.append(title);for(let i=0;i<(q[2]||[]).length;i++){let p=document.createElement('p');p.className='summary-comment';p.textContent=String.fromCharCode(65+i)+') '+q[2][i]+' — '+(q[4]?.[i]||'Sem comentário')+(i===q[3]?' ✓':'');detail.append(p)}card.append(detail);d.append(card)}out.append(d)}}
+function renderSummary(){summaryFilters();let a=filteredSummary(),out=$('summaryRows');out.replaceChildren();$('summaryCount').textContent=a.length?a.length+' questões únicas estudadas neste filtro.':'Nenhuma questão estudada neste filtro.';let groups=new Map();for(let x of a){let key=x.subject+'\u0000'+x.topic;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x)}for(let group of groups.values()){let d=document.createElement('details');d.className='summary-group';d.open=true;let heading=document.createElement('summary');heading.textContent=group[0].subject+' · '+group[0].topic+' ('+group.length+')';d.append(heading);for(let x of group){let q=x.q,m=metaForQuestion(q),card=document.createElement('article');card.className='summary-card';let correct=q[2]?.[q[3]]||'Gabarito não disponível',com=q[4]?.[q[3]]||'';card.innerHTML='<small>'+esc(x.level)+' · '+esc(originLabel(m))+' · '+x.attempts+' tentativa(s) · '+x.errors+' erro(s)</small><p><b>'+esc(q[1])+'</b></p><p class="summary-answer">Resposta rápida: '+esc(correct)+'</p><p>'+esc(com)+'</p>'+(q[5]?'<p><b>Memorize:</b> '+esc(q[5])+'</p>':'')+(m.reference?'<p><b>Referência:</b> '+esc(m.reference)+'</p>':'')+(m.kind==='ai'&&!auditOK(m.audit,q[3])?'<p class="ai-state waiting">Questão de IA sem conferência jurídica independente.</p>':'');if(auditOK(m.audit,q[3]))for(let source of m.audit.sources){let p=document.createElement('p'),link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=source.reference;p.append(link);card.append(p)}let detail=document.createElement('details'),title=document.createElement('summary');title.textContent='Comentários de todas as alternativas';detail.append(title);for(let i=0;i<(q[2]||[]).length;i++){let p=document.createElement('p');p.className='summary-comment';p.textContent=String.fromCharCode(65+i)+') '+q[2][i]+' — '+(q[4]?.[i]||'Sem comentário')+(i===q[3]?' ✓':'');detail.append(p)}card.append(detail);attachSummaryNotes(card,x.qid);d.append(card)}out.append(d)}}
 $('summarySubject').onchange=()=>{summaryFilters(true);renderSummary()};for(let id of ['summaryTopic','summaryLevel','summaryResult'])$(id).onchange=renderSummary;$('summarySearch').oninput=renderSummary;
 $('summaryExport').onclick=()=>{let a=filteredSummary();let body=a.map(x=>{let q=x.q,m=metaForQuestion(q);return [x.subject+' — '+x.topic+' — '+x.level,q[1],'Resposta: '+(q[2]?.[q[3]]||''),'Comentário: '+(q[4]?.[q[3]]||''),'Memorize: '+(q[5]||''),'Referência: '+(m.reference||'não informada'),...((q[2]||[]).map((o,i)=>String.fromCharCode(65+i)+') '+o+' — '+(q[4]?.[i]||''))),...((auditOK(m.audit,q[3])?m.audit.sources:[]).map(z=>z.reference+' — '+z.url)),m.kind==='ai'&&!auditOK(m.audit,q[3])?'Conferência pendente.':''].join('\n')}).join('\n\n--------------------------------\n\n');download('rpm-resumo-estudado.txt',body,'text/plain;charset=utf-8')};
 go=function(k){oldSummaryGo(k);if(k==='summary')renderSummary()};
@@ -806,6 +806,138 @@ go=function(k){
  }
  return fastStudyGo(k)
 };
+
+
+// Personal study notes: separate local database, one record per stable question identity.
+let notesDBPromise=null,notesKey='',notesToken=0,notesTimer=0,notesDraft=null,notesLoaded=false;
+let studyNoteURLs=[],summaryNoteURLs=new Set(),noteViewerURL='';
+function noteDB(){
+ if(!notesDBPromise)notesDBPromise=new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(Error('Armazenamento de anotações indisponível neste navegador.'));return}
+  const req=indexedDB.open('rpmNeoPersonalNotes',1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('notes'))req.result.createObjectStore('notes',{keyPath:'id'})};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(Error('Não foi possível abrir as anotações.'));
+  req.onblocked=()=>reject(Error('Feche outras abas do RPM e tente novamente.'));
+ }).catch(e=>{notesDBPromise=null;throw e});
+ return notesDBPromise
+}
+function emptyNote(id){return {id,text:'',images:[],updatedAt:0}}
+async function readNote(id){
+ let db=await noteDB();return new Promise((resolve,reject)=>{
+  let tx=db.transaction('notes','readonly'),req=tx.objectStore('notes').get(id);
+  req.onsuccess=()=>resolve(req.result||emptyNote(id));req.onerror=()=>reject(Error('Não foi possível ler a anotação.'));
+ })
+}
+async function changeNote(id,mutate){
+ let db=await noteDB();return new Promise((resolve,reject)=>{
+  let tx=db.transaction('notes','readwrite'),store=tx.objectStore('notes'),req=store.get(id),record,err;
+  req.onsuccess=()=>{try{record=mutate(req.result||emptyNote(id));record.updatedAt=Date.now();store.put(record)}catch(e){err=e;tx.abort()}};
+  tx.oncomplete=()=>resolve(record);tx.onabort=()=>reject(err||Error('Não foi possível salvar. Confira o espaço no navegador.'));tx.onerror=()=>reject(err||Error('Falha no armazenamento de anotações.'));
+ })
+}
+function personalQuestionKey(q){
+ if(!q||!q[1])return '';
+ let source=reviewRun?reviewRun[qi]:null;
+ return source?.qid||qKey(source?.subject||scheduled?.subject||q[6]||'Direito Administrativo',source?.topic||scheduled?.topic||q[0],source?.level||q[7]||level,q)
+}
+function notesMessage(msg,id=notesKey){if(id===notesKey)$('noteStatus').textContent=msg}
+function clearStudyNoteURLs(){for(let u of studyNoteURLs)URL.revokeObjectURL(u);studyNoteURLs=[]}
+function clearSummaryNoteURLs(){for(let u of summaryNoteURLs)URL.revokeObjectURL(u);summaryNoteURLs.clear()}
+function closeNoteViewer(){let d=$('noteViewer');if(d.open)d.close();if(noteViewerURL){URL.revokeObjectURL(noteViewerURL);noteViewerURL=''}$('noteViewerImage').removeAttribute('src')}
+function showNoteImage(item){
+ closeNoteViewer();noteViewerURL=URL.createObjectURL(item.blob);$('noteViewerTitle').textContent=item.name||'Print anexado';$('noteViewerImage').src=noteViewerURL;
+ let d=$('noteViewer');if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')
+}
+$('noteViewerClose').onclick=()=>{if(typeof $('noteViewer').close==='function')closeNoteViewer();else{$('noteViewer').removeAttribute('open');closeNoteViewer()}};
+$('noteViewer').addEventListener('close',()=>{if(noteViewerURL){URL.revokeObjectURL(noteViewerURL);noteViewerURL=''}$('noteViewerImage').removeAttribute('src')});
+function paintNoteImages(target,images,urls,editable=false,id=''){
+ target.replaceChildren();
+ for(let item of images||[]){
+  if(!(item.blob instanceof Blob))continue;
+  let u=URL.createObjectURL(item.blob);urls.push?urls.push(u):urls.add(u);
+  let cell=document.createElement('div');cell.className='note-thumb';
+  let img=document.createElement('img');img.src=u;img.alt=item.name||'Print anexado';img.loading='lazy';img.tabIndex=0;img.setAttribute('role','button');img.setAttribute('aria-label','Ampliar '+img.alt);img.onclick=()=>showNoteImage(item);img.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showNoteImage(item)}};
+  let caption=document.createElement('small');caption.textContent=item.name||'Print';cell.append(img,caption);
+  if(editable){let b=document.createElement('button');b.type='button';b.className='btn';b.textContent='Excluir';b.onclick=async()=>{if(!confirm('Excluir este print da questão?'))return;try{let rec=await changeNote(id,n=>({...n,images:(n.images||[]).filter(x=>x.id!==item.id)}));if(id===notesKey){renderStudyNoteImages(rec);notesMessage('Print excluído.',id)}}catch(e){notesMessage(e.message,id)}};cell.append(b)}
+  target.append(cell)
+ }
+}
+function renderStudyNoteImages(rec){
+ clearStudyNoteURLs();paintNoteImages($('noteImages'),rec.images,studyNoteURLs,true,rec.id);
+ $('notesCount').textContent=(rec.images||[]).length?'· '+rec.images.length+' print(s)':''
+}
+function flushNoteDraft(){
+ clearTimeout(notesTimer);notesTimer=0;
+ if(!notesDraft)return Promise.resolve();
+ const draft=notesDraft;notesDraft=null;
+ return changeNote(draft.id,n=>({...n,text:draft.text})).then(()=>{if(draft.id===notesKey&&!notesDraft)notesMessage('Anotação salva neste dispositivo.',draft.id)}).catch(e=>{
+  if(draft.id===notesKey&&!notesDraft){notesDraft=draft;notesMessage(e.message+' O texto permanece no campo. Tente salvar novamente.',draft.id)}
+  else {console.error('RPM: falha ao salvar anotação',e);alert('Uma anotação não pôde ser salva. Confira o armazenamento do navegador.')}
+ })
+}
+function resetStudyNotes(){
+ flushNoteDraft();notesToken++;notesKey='';notesLoaded=false;clearStudyNoteURLs();
+ $('personalNotes').hidden=true;$('noteText').value='';$('noteText').disabled=true;$('noteFiles').disabled=true;$('noteSave').disabled=true;$('noteImages').replaceChildren();$('noteStatus').textContent='';$('notesCount').textContent=''
+}
+async function showStudyNotes(){
+ let q=currentBank()[qi],id=personalQuestionKey(q);
+ if(!answered||!id||!$('study').classList.contains('active'))return;
+ if(notesKey===id&&notesLoaded)return;
+ const token=++notesToken;notesKey=id;notesLoaded=false;$('personalNotes').hidden=false;
+ $('noteText').disabled=true;$('noteSave').disabled=true;$('noteFiles').disabled=true;notesMessage('Carregando anotações…',id);
+ try{let n=await readNote(id);if(token!==notesToken||id!==notesKey)return;
+  $('noteText').value=n.text||'';renderStudyNoteImages(n);notesLoaded=true;$('noteText').disabled=false;$('noteSave').disabled=false;$('noteFiles').disabled=false;notesMessage(n.text||n.images?.length?'Macetes recuperados.':'Escreva ou anexe seus macetes.',id)
+ }catch(e){if(token===notesToken)notesMessage(e.message,id)}
+}
+$('noteText').addEventListener('input',()=>{
+ if(!notesLoaded||!notesKey)return;
+ notesDraft={id:notesKey,text:$('noteText').value};notesMessage('Alterações ainda não salvas.');clearTimeout(notesTimer);notesTimer=setTimeout(flushNoteDraft,450)
+});
+$('noteSave').onclick=()=>{if(notesLoaded&&notesKey){notesDraft={id:notesKey,text:$('noteText').value};flushNoteDraft()}};
+$('noteText').addEventListener('blur',()=>flushNoteDraft());
+const allowedNoteTypes=new Set(['image/png','image/jpeg','image/webp','image/gif']);
+async function addNoteImages(files){
+ const id=notesKey;if(!id||!notesLoaded||!files.length)return;
+ let list=Array.from(files),valid=list.filter(f=>allowedNoteTypes.has(f.type)&&f.size>0&&f.size<=5*1024*1024);
+ if(!valid.length){notesMessage('Escolha imagens PNG, JPG, WEBP ou GIF de até 5 MB.',id);return}
+ try{
+  let rec=await changeNote(id,n=>{
+   let images=[...(n.images||[])],available=Math.max(0,5-images.length);
+   if(!available)throw Error('Limite de 5 imagens por questão. Exclua uma para adicionar outra.');
+   for(let f of valid.slice(0,available))images.push({id:uid(),name:f.name||'Print '+(images.length+1),blob:f});
+   return {...n,images}
+  });
+  if(id===notesKey){renderStudyNoteImages(rec);notesMessage('Print(s) salvo(s). '+rec.images.length+'/5 imagens.'+(valid.length!==list.length?' Arquivos inválidos foram ignorados.':''),id)}
+ }catch(e){notesMessage(e.message,id)}
+}
+$('noteFiles').onchange=()=>{let files=Array.from($('noteFiles').files||[]);$('noteFiles').value='';addNoteImages(files)};
+$('personalNotes').addEventListener('paste',e=>{let images=Array.from(e.clipboardData?.items||[]).filter(x=>x.kind==='file'&&allowedNoteTypes.has(x.type)).map(x=>x.getAsFile()).filter(Boolean);if(images.length&&notesLoaded){e.preventDefault();addNoteImages(images)}});
+const notePriorLoad=load;
+load=function(){resetStudyNotes();return notePriorLoad()};
+const notePriorAnswer=answer;
+answer=function(i){let was=answered;let result=notePriorAnswer(i);if(!was&&answered){let id=personalQuestionKey(currentBank()[qi]);requestAnimationFrame(()=>{if(answered&&personalQuestionKey(currentBank()[qi])===id)showStudyNotes()})}return result};
+const notePriorGo=go;
+go=function(k){flushNoteDraft();closeNoteViewer();if(k!=='summary')clearSummaryNoteURLs();let result=notePriorGo(k);if(k==='study'&&answered)showStudyNotes();return result};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushNoteDraft()});
+window.addEventListener('pagehide',()=>flushNoteDraft());
+// Lazy display in the summary: images are loaded only when the user expands the note.
+function attachSummaryNotes(card,id){
+ if(!id)return;
+ let details=document.createElement('details');details.className='summary-notes';let title=document.createElement('summary');title.textContent='Meus macetes e prints';let body=document.createElement('div');details.append(title,body);card.append(details);
+ let own=[];
+ details.addEventListener('toggle',async()=>{
+  for(let u of own){URL.revokeObjectURL(u);summaryNoteURLs.delete(u)}own=[];body.replaceChildren();
+  if(!details.open)return;body.textContent='Carregando…';
+  try{let n=await readNote(id);if(!details.open||!details.isConnected)return;body.replaceChildren();
+   if(n.text){let p=document.createElement('p');p.textContent=n.text;body.append(p)}
+   if(n.images?.length){let g=document.createElement('div');g.className='note-gallery';body.append(g);paintNoteImages(g,n.images,own);own.forEach(u=>summaryNoteURLs.add(u))}
+   if(!n.text&&!n.images?.length)body.textContent='Nenhum macete registrado nesta questão.'
+  }catch(e){if(details.isConnected)body.textContent=e.message}
+ })
+}
+const notePriorSummary=renderSummary;
+renderSummary=function(){clearSummaryNoteURLs();return notePriorSummary()};
+$('summarySubject').onchange=()=>{summaryFilters(true);renderSummary()};for(let id of ['summaryTopic','summaryLevel','summaryResult'])$(id).onchange=renderSummary;$('summarySearch').oninput=renderSummary;
 
 simpleDBReady.then(()=>refresh());
 
