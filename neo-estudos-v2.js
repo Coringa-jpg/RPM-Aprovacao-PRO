@@ -843,13 +843,13 @@ function personalQuestionKey(q){
 function notesMessage(msg,id=notesKey){if(id===notesKey)$('noteStatus').textContent=msg}
 function clearStudyNoteURLs(){for(let u of studyNoteURLs)URL.revokeObjectURL(u);studyNoteURLs=[]}
 function clearSummaryNoteURLs(){for(let u of summaryNoteURLs)URL.revokeObjectURL(u);summaryNoteURLs.clear()}
-function closeNoteViewer(){let d=$('noteViewer');if(d.open)d.close();if(noteViewerURL){URL.revokeObjectURL(noteViewerURL);noteViewerURL=''}$('noteViewerImage').removeAttribute('src')}
+function closeNoteViewer(){let d=$('noteViewer');if(d.open){if(typeof d.close==='function')d.close();else d.removeAttribute('open')}if(noteViewerURL){URL.revokeObjectURL(noteViewerURL);noteViewerURL=''}$('noteViewerImage').removeAttribute('src')}
 function showNoteImage(item){
  closeNoteViewer();noteViewerURL=URL.createObjectURL(item.blob);$('noteViewerTitle').textContent=item.name||'Print anexado';$('noteViewerImage').src=noteViewerURL;
  let d=$('noteViewer');if(typeof d.showModal==='function')d.showModal();else d.setAttribute('open','')
 }
 $('noteViewerClose').onclick=()=>{if(typeof $('noteViewer').close==='function')closeNoteViewer();else{$('noteViewer').removeAttribute('open');closeNoteViewer()}};
-$('noteViewer').addEventListener('close',()=>{if(noteViewerURL){URL.revokeObjectURL(noteViewerURL);noteViewerURL=''}$('noteViewerImage').removeAttribute('src')});
+$('noteViewer').addEventListener('close',()=>{if($('noteViewer').open)return;if(noteViewerURL){URL.revokeObjectURL(noteViewerURL);noteViewerURL=''}$('noteViewerImage').removeAttribute('src')});
 function paintNoteImages(target,images,urls,editable=false,id=''){
  target.replaceChildren();
  for(let item of images||[]){
@@ -924,15 +924,15 @@ window.addEventListener('pagehide',()=>flushNoteDraft());
 function attachSummaryNotes(card,id){
  if(!id)return;
  let details=document.createElement('details');details.className='summary-notes';let title=document.createElement('summary');title.textContent='Meus macetes e prints';let body=document.createElement('div');details.append(title,body);card.append(details);
- let own=[];
- details.addEventListener('toggle',async()=>{
+ let own=[],version=0;
+ details.addEventListener('toggle',async()=>{let ticket=++version;
   for(let u of own){URL.revokeObjectURL(u);summaryNoteURLs.delete(u)}own=[];body.replaceChildren();
   if(!details.open)return;body.textContent='Carregando…';
-  try{let n=await readNote(id);if(!details.open||!details.isConnected)return;body.replaceChildren();
+  try{let n=await readNote(id);if(ticket!==version||!details.open||!details.isConnected)return;body.replaceChildren();
    if(n.text){let p=document.createElement('p');p.textContent=n.text;body.append(p)}
    if(n.images?.length){let g=document.createElement('div');g.className='note-gallery';body.append(g);paintNoteImages(g,n.images,own);own.forEach(u=>summaryNoteURLs.add(u))}
    if(!n.text&&!n.images?.length)body.textContent='Nenhum macete registrado nesta questão.'
-  }catch(e){if(details.isConnected)body.textContent=e.message}
+  }catch(e){if(ticket===version&&details.isConnected)body.textContent=e.message}
  })
 }
 const notePriorSummary=renderSummary;
