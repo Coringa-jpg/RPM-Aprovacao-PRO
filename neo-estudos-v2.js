@@ -537,6 +537,131 @@ paintReviewClock=function(){preConfirmClock();$('confirmAnswer').disabled=answer
 const preConfirmAnswer=answer;
 answer=function(i){if(reviewRun&&(reviewPaused||reviewPhase==='rest'))return;preConfirmAnswer(i);if(!answered)return;let q=currentBank()[qi],m=metaForQuestion(q),f=document.createElement('div');f.className='question-source-ref';if(m.reference){let p=document.createElement('p');p.textContent='Referência jurídica: '+m.reference;f.append(p)}if(auditOK(m.audit,q[3]))for(let src of m.audit.sources){let a=document.createElement('a');a.href=src.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Consultar '+src.reference+' ↗';let p=document.createElement('p');p.append(a);f.append(p)}if(f.children.length)$('feedback').append(f)};
 
+
+/* Multidisciplinary ChatGPT packages: local reserve, exact taxonomy, audit-on-demand. */
+let packageDB=null,packageRows=[],packageGroups=new Map(),packageBusy=false,packageLoadError='';
+function openPackageDB(){
+ if(packageDB)return packageDB;
+ packageDB=new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject(Error('Este navegador não oferece IndexedDB.'));return}
+  const request=indexedDB.open('rpmNeoChatPackages',1);
+  request.onupgradeneeded=()=>{let db=request.result;if(!db.objectStoreNames.contains('questions'))db.createObjectStore('questions',{keyPath:'id'})};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(Error('Não foi possível abrir a reserva local.'));
+  request.onblocked=()=>reject(Error('Feche outras abas do RPM e tente novamente.'));
+ });return packageDB
+}
+async function readPackageDB(){
+ const db=await openPackageDB();return new Promise((resolve,reject)=>{let tx=db.transaction('questions','readonly'),req=tx.objectStore('questions').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(Error('Falha ao ler a reserva.'))})
+}
+async function writePackageDB(records,replace=false){
+ const db=await openPackageDB();return new Promise((resolve,reject)=>{let tx=db.transaction('questions','readwrite'),store=tx.objectStore('questions'),added=0,duplicates=0;
+ for(let record of records){let get=store.get(record.id);get.onsuccess=()=>{let old=get.result;if(replace||!old||(old.state==='rejected'&&JSON.stringify(old.q)!==JSON.stringify(record.q))){store.put(record);added++}else duplicates++}}
+ tx.oncomplete=()=>resolve({added,duplicates});tx.onerror=()=>reject(Error('Falha ao salvar o pacote. Confira o armazenamento.'));tx.onabort=()=>reject(Error('Importação cancelada; nada deste lote foi salvo.'))
+ })
+}
+function packageTopicGroup(s,t,l){return topicKey(s,t)+'|'+l}
+function rebuildPackageGroups(){
+ packageGroups=new Map();
+ for(let row of packageRows){let key=packageTopicGroup(row.q.subject,row.q.topic,row.q.level),g=packageGroups.get(key);if(!g){g={subject:row.q.subject,topic:row.q.topic,number:row.number,level:row.q.level,pending:[],rejected:[],approved:[]};packageGroups.set(key,g)}g[row.state==='approved'?'approved':row.state==='rejected'?'rejected':'pending'].push(row)}
+}
+async function reloadPackageDB(){packageRows=await readPackageDB();rebuildPackageGroups();renderPackages()}
+function packageRecord(x){
+ if(!x||typeof x!=='object')throw Error('Registro inválido.');
+ let d=qcDisc(x.subject||x.disciplina||'');if(!d)throw Error('Disciplina não reconhecida.');
+ let number=String(x.topicNumber??x.numero??'').trim(),label=String(x.topic||x.subassunto||x.assunto||'').trim(),t;
+ if(number){let matches=d.topics.filter(a=>String(a.n)===number);if(matches.length!==1)throw Error('Número de tópico inexistente ou ambíguo.');t=matches[0];if(label&&norm(label)!==norm(t.label))throw Error('Número e nome do tópico não correspondem.')}
+ else{let matches=d.topics.filter(a=>norm(a.label)===norm(label));if(matches.length!==1)throw Error('Tópico inexistente ou ambíguo. Use o número do catálogo.');t=matches[0]}
+ // The current study engine identifies topics by label: do not merge homonymous entries.
+ if(d.topics.filter(a=>norm(a.label)===norm(t.label)).length!==1)throw Error('Tópicos homônimos no catálogo: classificação reservada para futura correção.');
+ let parent=d.topics.find(a=>String(a.n)===String(t.n).split('.').slice(0,-1).join('.'));
+ if(x.parentTopic&&norm(x.parentTopic)!==norm(parent?.label||''))throw Error('Assunto pai não corresponde ao catálogo.');
+ let l=L.find(v=>norm(v)===norm(String(x.level||x.nivel||''))),q={subject:d.name,topic:t.label,level:l,question:x.question,options:x.options,correct:x.correct,comments:x.comments,memo:x.memo||'',reference:x.reference,origin:{kind:'ai',model:'ChatGPT (origem informada)',reference:x.reference,reviewed:false}};
+ if(x.origin&&originMeta(x).kind!=='ai')throw Error('Use este importador apenas para questões originais de IA.');
+ if(!aiShape(q)||q.question.length>12000||q.reference.length>1000||q.options.some(z=>z.length>3000)||q.comments.some(z=>z.length>5000)||typeof q.memo!=='string'||q.memo.length>5000)throw Error('Estrutura, gabarito, comentários ou referência inválidos.');
+ return {id:candidateKey(q),number:String(t.n),parent:parent?.label||'',q,state:'pending',receivedAt:new Date().toISOString()}
+}
+function parsePackage(raw){
+ let p=JSON.parse(raw.trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''));
+ let list=Array.isArray(p)?p:p.questions;
+ if(!Array.isArray(list)||!list.length||list.length>20000)throw Error('Use um vetor ou objeto questions com 1 a 20.000 questões por arquivo.');
+ return list
+}
+function packageCatalogData(onlyPlan){
+ let ds=qcCatalog.map(d=>({subject:d.name,topics:d.topics.map(t=>({topicNumber:String(t.n),topic:t.label,parentTopic:d.topics.find(a=>String(a.n)===String(t.n).split('.').slice(0,-1).join('.'))?.label||'',...(onlyPlan?{levels:L.filter(l=>monthAuthorized(d.name,t.label,l)),needs:Object.fromEntries(L.filter(l=>monthAuthorized(d.name,t.label,l)).map(l=>[l,generationNeed(d.name,t.label,l)]))}:{})})).filter(t=>!onlyPlan||t.levels.length)})).filter(d=>d.topics.length);
+ return {format:'RPM-CATALOG-1',scope:onlyPlan?monthID():'complete',disciplines:ds}
+}
+const packageExample={subject:'NOME EXATO DA DISCIPLINA',topicNumber:'NÚMERO DO TÓPICO',topic:'NOME EXATO DO TÓPICO',parentTopic:'NOME DO PAI OU VAZIO',level:'Fácil',question:'Enunciado original',options:['A','B','C','D'],correct:0,comments:['Comentário A','Comentário B','Comentário C','Comentário D'],memo:'Síntese de memorização',reference:'Norma, artigo, inciso e fonte oficial',origin:{kind:'ai',model:'ChatGPT'}};
+function packageCommand(){return 'Use o catálogo JSON RPM-CATALOG-1 anexado. Produza um ARQUIVO JSON válido, no formato {"format":"RPM-CHATGPT-1","questions":[...]}, com questões jurídicas originais em português brasileiro, sem copiar provas ou comentários comerciais. Respeite exatamente subject, topicNumber, topic e parentTopic do catálogo. Gere 15 questões por tópico e nível solicitado (ou apenas needs do catálogo mensal); divida o trabalho em pacotes numerados de poucos tópicos por vez para garantir qualidade. Comece pelo nível Fácil: enunciados curtos, quatro alternativas curtas, uma única correta, comentários breves em TODAS as alternativas. Nos níveis Médio e Difícil, aumente progressivamente a complexidade. Confira o gabarito separadamente, confronte cada comentário com legislação vigente em fonte oficial, indique artigo/norma e URL verificável em reference. Não invente dispositivos, precedentes, cargos ou bancas. Se não conseguir fundamentar uma questão, descarte-a. Não declare auditoria automática feita; o RPM fará a validação independente. Não inclua chaves de API ou dados pessoais. correct é índice 0 a 3. Varie a letra correta. Não repita enunciados. Cada registro segue exatamente este esquema: '+JSON.stringify(packageExample)+'. Não devolva exemplos fictícios ou espaços reservados como questões reais.'}
+$('packageCatalog').onclick=()=>download('rpm-catalogo-completo.json',JSON.stringify(packageCatalogData(false),null,2),'application/json');
+$('packageScope').onclick=()=>download('rpm-catalogo-agenda-'+monthID()+'.json',JSON.stringify(packageCatalogData(true),null,2),'application/json');
+$('packagePrompt').onclick=async()=>{try{await navigator.clipboard.writeText(packageCommand());$('packageStatus').textContent='Comando copiado. Anexe o catálogo no ChatGPT e solicite os pacotes.'}catch{let t=document.createElement('textarea');t.value=packageCommand();t.rows=7;t.style.width='100%';$('packageStatus').replaceChildren(t);t.select()}};
+function renderPackages(){
+ let chosen=$('packageSubject').value,search=norm($('packageSearch').value),out=$('packageRows');out.replaceChildren();
+ let pendingN=packageRows.filter(x=>x.state==='pending').length,approvedN=packageRows.filter(x=>x.state==='approved').length,rejectedN=packageRows.filter(x=>x.state==='rejected').length;
+ $('packageTotals').textContent=packageLoadError||('Reserva: '+packageRows.length+' recebidas · '+pendingN+' aguardando conferência · '+approvedN+' liberadas anteriormente · '+rejectedN+' não aprovadas.');
+ let groups=[...packageGroups.values()].filter(g=>(!chosen||g.subject===chosen)&&(!search||norm(g.number+' '+g.topic).includes(search))).sort((a,b)=>a.subject.localeCompare(b.subject,'pt-BR')||a.number.localeCompare(b.number,'pt-BR',{numeric:true})||L.indexOf(a.level)-L.indexOf(b.level));
+ for(let g of groups.slice(0,250)){let row=document.createElement('div');row.className='inventory-row';row.innerHTML='<b>'+esc(g.subject+' · '+g.number+' · '+g.topic)+'</b><p class="bank-count">'+esc(g.level)+' · '+g.pending.length+' pendentes · '+g.approved.length+' liberadas · '+g.rejected.length+' não aprovadas</p><p class="muted">'+(monthAuthorized(g.subject,g.topic,g.level)?'Autorizado na agenda atual':'Na reserva — aguardando inclusão na agenda')+'</p>';if(g.rejected.length){let p=document.createElement('p');p.className='bank-count low';p.textContent=g.rejected[0].reason||'Conferência não aprovada.';row.append(p)}out.append(row)}
+ if(!groups.length)out.textContent='Nenhum pacote encontrado neste filtro.';else if(groups.length>250){let p=document.createElement('p');p.textContent='Mostrando 250 grupos. Filtre a disciplina ou o tópico para localizar os demais.';out.append(p)}
+}
+$('packageSubject').replaceChildren(new Option('Todas as disciplinas',''),...qcCatalog.map(d=>new Option(d.name,d.name)));$('packageSubject').onchange=renderPackages;$('packageSearch').oninput=renderPackages;
+async function receivePackages(texts){
+ if(packageBusy)throw Error('Já existe uma operação de pacote em andamento.');packageBusy=true;
+ let received=0,duplicates=0,invalid=0,details=[];
+ try{
+  const existing=new Set(imported.filter(q=>originMeta(q).kind==='ai'&&auditOK(originMeta(q).audit,q.correct)).map(candidateKey));
+  for(const raw of texts){try{let arr=parsePackage(raw),records=new Map;for(let i=0;i<arr.length;i++){try{let x=packageRecord(arr[i]);if(records.has(x.id)||existing.has(x.id)){duplicates++;continue}records.set(x.id,x)}catch(e){invalid++;if(details.length<5)details.push('Item '+(i+1)+': '+e.message)}}let result=await writePackageDB([...records.values()]);received+=result.added;duplicates+=result.duplicates}catch(e){if(details.length<5)details.push(e.message);invalid++}}
+  await reloadPackageDB();$('packageStatus').textContent=received+' recebidas e classificadas na reserva · '+duplicates+' duplicadas ignoradas · '+invalid+' inválidas. '+details.join(' ')+' Nenhuma questão é liberada sem conferência.';
+ }finally{packageBusy=false;refresh()}
+ // One bounded automatic audit only after a user explicitly enabled the free provider.
+ if(received&&auditEnabled()&&!auditBusy&&!directBusy){try{await auditNextPackage()}catch(e){$('packageStatus').textContent+=' Conferência pendente: '+e.message}}
+ return received
+}
+$('packageFiles').onchange=async()=>{try{let files=[...$('packageFiles').files];if(files.some(f=>f.size>20*1024*1024))throw Error('Limite de 20 MB por arquivo. Divida pacotes grandes.');await receivePackages(await Promise.all(files.map(f=>f.text())))}catch(e){$('packageStatus').textContent=e.message}finally{$('packageFiles').value=''}};
+$('packageImport').onclick=async()=>{try{let raw=$('packagePaste').value;if(raw.length>20*1024*1024)throw Error('Divida o pacote em arquivos menores.');await receivePackages([raw]);$('packagePaste').value=''}catch(e){$('packageStatus').textContent=e.message}};
+$('packageBackup').onclick=async()=>{try{let all=await readPackageDB();download('rpm-reserva-chatgpt.json',JSON.stringify({format:'RPM-CHATGPT-1',questions:all.map(x=>({...x.q,topicNumber:x.number,parentTopic:x.parent}))},null,2),'application/json')}catch(e){$('packageStatus').textContent=e.message}};
+async function auditPackageGroup(subject,topic,l){
+ if(packageBusy||auditBusy||directBusy)throw Error('Outra preparação está em andamento.');
+ if(!auditEnabled())throw Error('Conecte o verificador Gemini gratuito nas Configurações; o pacote permanece salvo.');
+ if(!monthAuthorized(subject,topic,l))throw Error('O tópico não está autorizado na agenda.');
+ await reloadPackageDB();
+ let group=packageGroups.get(packageTopicGroup(subject,topic,l)),need=generationNeed(subject,topic,l);if(!group||!need||!group.pending.length)return 0;
+ let already=new Set(imported.filter(q=>originMeta(q).kind==='ai'&&auditOK(originMeta(q).audit,q.correct)).map(candidateKey)),old=group.pending.filter(x=>already.has(x.id)),batch=group.pending.filter(x=>!already.has(x.id)).slice(0,Math.min(3,need));if(old.length)await writePackageDB(old.map(x=>({...x,state:'approved'})),true);if(!batch.length){await reloadPackageDB();return 0}
+ packageBusy=true;auditBusy=true;let k=packageTopicGroup(subject,topic,l);aiLoading.add(k);
+ try{
+  $('packageStatus').textContent='Conferindo '+batch.length+' questões do pacote: '+subject+' · '+topic+'.';
+  let result=await auditRequest('audit',{questions:batch.map(x=>x.q)});
+  if(!Array.isArray(result.approved)||!Array.isArray(result.rejected))throw Error('Resposta inválida do verificador.');
+  let ok=new Map(result.approved.filter(a=>Number.isInteger(a.index)&&batch[a.index]&&auditOK(a.audit,batch[a.index].q.correct)&&a.audit.status==='approved_auto').map(a=>[a.index,a.audit]));
+  let no=new Map(result.rejected.filter(a=>Number.isInteger(a.index)&&batch[a.index]).map(a=>[a.index,String(a.reason||'Conferência não aprovada.')]));
+  if(!monthAuthorized(subject,topic,l))throw Error('A agenda mudou. Nenhum item liberado.');
+  let next=new Map(imported.map(q=>[candidateKey(q),q])),changes=[],count=0;
+  batch.forEach((x,i)=>{if(ok.has(i)){next.set(x.id,{...x.q,origin:{...x.q.origin,audit:ok.get(i)}});changes.push({...x,state:'approved'});count++}else if(no.has(i))changes.push({...x,state:'rejected',reason:no.get(i)})});
+  if(count&&!write(bankKey,[...next.values()]))throw Error('Banco de estudo sem espaço. Os itens continuam na reserva.');
+  imported=[...next.values()];
+  if(changes.length)await writePackageDB(changes,true);
+  $('packageStatus').textContent=count+' questões do pacote aprovadas e incorporadas ao banco · '+changes.filter(x=>x.state==='rejected').length+' não aprovadas. Os demais itens continuam na reserva.';
+  return count
+ }finally{packageBusy=false;auditBusy=false;aiLoading.delete(k);await reloadPackageDB();refresh()}
+}
+async function auditNextPackage(){
+ if(packageBusy||auditBusy||directBusy)throw Error('Outra preparação está em andamento.');
+ await reloadPackageDB();
+ let entries=agendaEntries.filter(e=>monthAuthorized(e.subject,e.topic,taskLevel(e))).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+ let e=entries.find(e=>generationNeed(e.subject,e.topic,taskLevel(e))>0&&packageGroups.get(packageTopicGroup(e.subject,e.topic,taskLevel(e)))?.pending.length);
+ if(!e){$('packageStatus').textContent+=' Nenhum lote pendente de tópico autorizado nesta agenda.';return 0}
+ return auditPackageGroup(e.subject,e.topic,taskLevel(e))
+}
+$('packageAudit').onclick=async()=>{try{await auditNextPackage()}catch(e){$('packageStatus').textContent=e.message}};
+const previousPackageReady=readyLabel;
+readyLabel=function(subject,topic,l){let label=previousPackageReady(subject,topic,l),g=packageGroups.get(packageTopicGroup(subject,topic,l));if(g?.pending.length&&label.kind!=='ready'&&label.kind!=='loading')return {kind:'waiting',text:g.pending.length+' questões ChatGPT recebidas na reserva · aguardando conferência'+(monthAuthorized(subject,topic,l)?'':' / agenda')};return label};
+const priorPackagePrepare=prepareDirect;
+prepareDirect=async function(subject,topic,l){let g=packageGroups.get(packageTopicGroup(subject,topic,l));if(g?.pending.length&&generationNeed(subject,topic,l)){return auditPackageGroup(subject,topic,l)}return priorPackagePrepare(subject,topic,l)};
+const priorPackageRefresh=refresh;
+refresh=function(){priorPackageRefresh();renderPackages()};
+const priorPackageGo=go;
+go=function(k){priorPackageGo(k);if(k==='library')reloadPackageDB().catch(e=>{$('packageStatus').textContent=e.message})};
+reloadPackageDB().then(()=>refresh()).catch(e=>{packageLoadError=e.message;renderPackages()});
+
 syncAiScope();
 
 refresh();drawAgendaSummary();
