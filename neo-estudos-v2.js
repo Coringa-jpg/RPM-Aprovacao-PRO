@@ -939,6 +939,261 @@ const notePriorSummary=renderSummary;
 renderSummary=function(){clearSummaryNoteURLs();return notePriorSummary()};
 $('summarySubject').onchange=()=>{summaryFilters(true);renderSummary()};for(let id of ['summaryTopic','summaryLevel','summaryResult'])$(id).onchange=renderSummary;$('summarySearch').oninput=renderSummary;
 
+
+/* Central de questões — uma fila, sem saltos de assunto ou nível. */
+if($('generation')){
+ const seqDate=e=>e.carriedFrom||e.date;
+ const seqCompare=(a,b)=>seqDate(a).localeCompare(seqDate(b))||String(a.time||'').localeCompare(String(b.time||''))||String(a.date).localeCompare(String(b.date));
+ function sequenceRoster(entries){
+  let seen=new Set();
+  return entries.filter(activeEntry).slice().sort(seqCompare).filter(e=>{let k=taskKey(e);if(seen.has(k))return false;seen.add(k);return true});
+ }
+ // Pure selection: the oldest due/planned item wins; prerequisites may move before it.
+ // A missing prerequisite is a blocker, never permission to skip to another discipline.
+ function chooseSequence(rows,remaining,dependency,keyOf){
+  const pending=rows.filter(e=>remaining(e)>0);
+  let e=pending[0],visited=new Set();
+  if(!e)return {mode:'empty',entry:null,pending};
+  while(e){
+   const key=keyOf(e);
+   if(visited.has(key))return {mode:'blocked',entry:e,pending,reason:'A sequência possui uma dependência circular. Reorganize a agenda.'};
+   visited.add(key);
+   const dep=dependency(e);
+   if(!dep)return {mode:'study',entry:e,pending};
+   if(dep.mode==='review'||dep.mode==='blocked')return {...dep,entry:e,pending};
+   const earlier=pending.find(x=>keyOf(x)===dep.key);
+   if(!earlier)return {mode:'blocked',entry:e,pending,reason:dep.reason};
+   e=earlier;
+  }
+  return {mode:'empty',entry:null,pending};
+ }
+ function sequenceDependency(e){
+  let d=qcDisc(e.subject),l=taskLevel(e);
+  if(!d||!d.topics.some(t=>topicKey(d.name,t.label)===topicKey(e.subject,e.topic)))return {mode:'blocked',reason:'O assunto não está no catálogo. Edite a sessão e selecione o conteúdo cadastrado.'};
+  for(let i=0;i<L.indexOf(l);i++){
+   let lower=L[i],m=mastery(e.subject,e.topic,lower);
+   if(m.n<15)return {mode:'prior',key:topicKey(e.subject,e.topic)+'|'+lower,reason:'Inclua o nível '+lower+' deste assunto na agenda antes de avançar.'};
+   if(!m.pass)return {mode:'review',reviewLevel:lower,reason:'A revisão do nível '+lower+' precisa atingir '+[80,85,90][i]+'% de acertos.'};
+  }
+  let before=prerequisite(e);
+  if(before)return {mode:'prior',key:topicKey(e.subject,before.label)+'|'+l,reason:'Inclua e conclua o pré-requisito '+before.n+' · '+before.label+' antes deste assunto.'};
+  return null;
+ }
+ function sequenceSnapshot(){
+  let rows=sequenceRoster(agendaEntries),current=chooseSequence(rows,actualRemaining,sequenceDependency,taskKey);
+  return {...current,rows};
+ }
+ function sequenceAllows(s,t,l){
+  let q=sequenceSnapshot();
+  return q.mode==='study'&&q.entry&&taskKey(q.entry)===topicKey(s,t)+'|'+l;
+ }
+ function sequenceRejectText(){
+  let x=sequenceSnapshot();
+  if(!x.entry)return 'Nenhum assunto pendente na agenda. Planeje os estudos primeiro.';
+  return 'Conclua primeiro '+x.entry.subject+' · '+x.entry.topic+' · '+taskLevel(x.entry)+'. '+(x.reason||'A geração segue a sequência da agenda.');
+ }
+ // Use every existing, unused question (including the local reserve), not an artificial AI quota.
+ generationNeed=function(s,t,l){return readiness(s,t,l).need};
+ const strictPreviousPrompt=aiPrompt;
+ aiPrompt=function(){return sequenceAllows(aiS.value,aiT.value,aiL.value)?strictPreviousPrompt():''};
+ const strictScope=syncAiScope;
+ syncAiScope=function(){
+  strictScope();
+  let ok=sequenceAllows(aiS.value,aiT.value,aiL.value);
+  if(!ok){$('generateDirect').disabled=true;$('aiPromptCopy').disabled=true;$('seedImport').disabled=true;$('aiScope').textContent=sequenceRejectText()}
+  else $('seedImport').disabled=!generationNeed(aiS.value,aiT.value,aiL.value)||directBusy;
+ };
+ // Keep the old vetted network path, but do not spend audit calls on reserve questions
+ // that are already available to study. Every request and insertion is rechecked.
+ const strictInsert=approvedInsert;
+ approvedInsert=function(s,t,l,items,curated=false){
+  if(!sequenceAllows(s,t,l))throw Error(sequenceRejectText());
+  let existing=new Set(bankFor({subject:s,topic:t},l).map(q=>qKey(s,t,l,q)));
+  return strictInsert(s,t,l,items.filter(x=>x&&aiShape(x)&&!existing.has(candidateKey(x))),curated);
+ };
+ const strictImportSeed=importSeed;
+ importSeed=async function(s,t,l){if(!sequenceAllows(s,t,l))throw Error(sequenceRejectText());return strictImportSeed(s,t,l)};
+ prepareDirect=async function(s,t,l){
+  if(!sequenceAllows(s,t,l))throw Error(sequenceRejectText());
+  if(!generationNeed(s,t,l))return 0;
+  return priorPackagePrepare(s,t,l);
+ };
+ const scopedPackageCatalog=packageCatalogData;
+ packageCatalogData=function(onlyPlan){
+  if(!onlyPlan)return scopedPackageCatalog(false);
+  const q=sequenceSnapshot(),e=q.entry;
+  if(q.mode!=='study'||!e||!generationNeed(e.subject,e.topic,taskLevel(e)))return {format:'RPM-CATALOG-1',scope:'sequencia-atual',disciplines:[]};
+  let d=qcDisc(e.subject),t=d.topics.find(t=>topicKey(d.name,t.label)===topicKey(e.subject,e.topic)),l=taskLevel(e);
+  return {format:'RPM-CATALOG-1',scope:'sequencia-atual',disciplines:[{subject:d.name,topics:[{topicNumber:String(t.n),topic:t.label,parentTopic:d.topics.find(a=>String(a.n)===String(t.n).split('.').slice(0,-1).join('.'))?.label||'',levels:[l],needs:{[l]:generationNeed(d.name,t.label,l)}}]}]};
+ };
+ $('exportScope').onclick=()=>{
+  let q=sequenceSnapshot(),e=q.entry,topics=[];
+  if(q.mode==='study'&&e){let l=taskLevel(e),need=generationNeed(e.subject,e.topic,l);if(need)topics.push({subject:discipline(e.subject),topic:canonical(e.subject,e.topic),level:l,need,existing:bankFor(e,l).map(x=>x[1])})}
+  download('rpm-escopo-sequencia-atual.json',JSON.stringify({month:todayKey().slice(0,7),topics},null,2),'application/json');
+ };
+ // Real completion, never generation or manual flags. Preserve all answer records.
+ function reconcileSequenceCompletions(){
+  let dirty=false;
+  for(let e of agendaEntries){
+   if(!activeEntry(e)||!qcDisc(e.subject))continue;
+   if(actualRemaining(e)===0&&(!e.done||e.external)){e.done=true;e.external=false;dirty=true}
+  }
+  if(dirty)persistAgenda();
+  return dirty;
+ }
+ const sequenceRecord=recordAgendaAnswer;
+ recordAgendaAnswer=function(q,i){
+  let e=scheduled,inReview=!!reviewRun;
+  let result=sequenceRecord(q,i);
+  if(e&&!inReview&&qcDisc(e.subject)&&actualRemaining(e)===0){sequenceNotice='';reconcileSequenceCompletions()}
+  return result;
+ };
+ let sequenceDBLoaded=false,sequenceWorking=false,sequenceNotice='';
+ const sequenceAutoKey='rpmNeoSequenceAuto',sequenceAutoAttemptKey='rpmNeoSequenceAutoAttempt';
+ $('seqAuto').checked=!!read(sequenceAutoKey,false);
+ let sequenceAutoAttempt=read(sequenceAutoAttemptKey,'');
+ $('seqAuto').onchange=()=>{write(sequenceAutoKey,$('seqAuto').checked);if($('seqAuto').checked)maybeAutoPrepare()};
+ function maybeAutoPrepare(){
+  if(!$('seqAuto').checked||!sequenceDBLoaded||sequenceWorking||directBusy||scheduled||reviewRun||!$('generation').classList.contains('active'))return;
+  let q=sequenceSnapshot(),e=q.entry;if(q.mode!=='study'||!e||!generationNeed(e.subject,e.topic,taskLevel(e))||(!auditEnabled()&&!seedFor(e.subject,e.topic,taskLevel(e))?.curated))return;
+  let attempt=todayKey()+'|'+taskKey(e);if(sequenceAutoAttempt===attempt)return;
+  sequenceAutoAttempt=attempt;write(sequenceAutoAttemptKey,attempt);queueMicrotask(()=>{if($('seqAuto').checked&&$('generation').classList.contains('active'))generateSequence()});
+ }
+ const dateShort=k=>String(k||'').split('-').reverse().join('/');
+ const seqGoal=e=>qcDisc(e.subject)?15:Math.max(1,Number(e.count)||15);
+ const seqAnswered=e=>Math.max(0,seqGoal(e)-actualRemaining(e));
+ function sequenceInfo(e){
+  let l=taskLevel(e),a=readiness(e.subject,e.topic,l),goal=seqGoal(e),answered=seqAnswered(e);
+  return {l,a,goal,answered,need:Math.max(0,goal-answered-a.available),available:a.available};
+ }
+ function renderSequence(){
+  if(!$('generation').classList.contains('active'))return;
+  let q=sequenceSnapshot(),e=q.entry,all=q.rows,now=todayKey(),btn=$('seqAction'),secondary=$('seqSecondary');
+  $('generation').querySelector('.seq-hero').classList.toggle('no-current',!e);
+  const set=(id,v)=>{$(id).textContent=v};
+  const note=sequenceNotice||(sequenceWorking?$('auditStatus').textContent:'');
+  set('seqMessage',note);
+  set('seqCompleted',all.filter(x=>actualRemaining(x)===0).length+'/'+all.length);
+  set('seqLate',q.pending.filter(x=>seqDate(x)<now).length);
+  $('seqPriority').classList.toggle('overdue',!!e&&seqDate(e)<now);
+  secondary.hidden=true;secondary.onclick=null;btn.disabled=sequenceWorking||directBusy||!sequenceDBLoaded;
+  let answered=0,goal=15;
+  const secondaryAction=(label,fn)=>{secondary.hidden=false;secondary.textContent=label;secondary.onclick=fn};
+  if(!e){
+   set('seqPriority','AGENDA INTELIGENTE');set('seqTitle',all.length?'Tudo em dia!':'Organize sua agenda');
+   set('seqSubtitle',all.length?'Todos os blocos programados foram respondidos':'Nenhuma sessão cadastrada');
+   set('seqDescription',all.length?'Nenhum assunto pendente. As próximas questões serão preparadas quando houver novas sessões autorizadas.':'Selecione as disciplinas e gere sua agenda mensal. A central segue a sequência automaticamente.');
+   btn.textContent='Abrir agenda';btn.onclick=()=>{chooseDate(todayKey());go('agenda')};
+  }else{
+   let {l,a,goal:g,answered:n,need,available}=sequenceInfo(e);goal=g;answered=n;
+   let orig=seqDate(e);
+   set('seqPriority',(orig<now?'PENDÊNCIA MAIS ANTIGA':'PRÓXIMO ASSUNTO')+' · '+dateShort(orig));
+   set('seqTitle',e.topic);set('seqSubtitle',e.subject+' · '+l+' · Sessão '+dateShort(e.date));
+   if(q.mode==='review'){
+    let m=mastery(e.subject,e.topic,q.reviewLevel);goal=15;answered=Math.min(15,m.reviewed);
+    set('seqDescription',q.reason+' Revise as questões já estudadas; não serão geradas questões de nível superior.');
+    btn.textContent='Revisar nível '+q.reviewLevel;
+    btn.onclick=()=>{let s=sequenceSnapshot();if(!s.entry||s.mode!=='review')return renderSequence();let r=s.entry,reviewItems=[...uniqueStudy(r.subject,r.topic,s.reviewLevel).values()];beginReview(reviewItems,todayKey(),false)};
+   }else if(q.mode==='blocked'){
+    set('seqDescription',q.reason);btn.textContent='Corrigir na agenda';btn.onclick=()=>{chooseDate(e.date);go('agenda');showAgendaMessage(q.reason)};
+   }else if(sequenceWorking||directBusy){
+    set('seqDescription','Preparando exclusivamente este assunto. Seu progresso não será alterado.');
+    btn.textContent='Gerando e conferindo…';btn.onclick=null;
+   }else if(!sequenceDBLoaded){
+    set('seqDescription','Carregando seu acervo local antes de calcular as questões faltantes.');btn.textContent='Verificando acervo…';btn.onclick=null;
+   }else if(need>0){
+    set('seqDescription',n+' de '+g+' respondidas · '+available+' inéditas disponíveis · faltam gerar '+need+'.');
+    btn.textContent='✦ Gerar '+need+' '+(need===1?'questão faltante':'questões faltantes');btn.onclick=generateSequence;
+    if(available&&e.date===now)secondaryAction('Estudar as disponíveis',()=>openSequenceStudy(true));
+    else secondaryAction('Importar pacote',()=>go('library'));
+   }else{
+    set('seqDescription',n+' de '+g+' respondidas. As '+Math.max(0,g-n)+' restantes já estão disponíveis.');
+    if(e.date===now){btn.textContent='▶ '+(n?'Continuar estudos':'Estudar agora');btn.onclick=()=>openSequenceStudy(false)}
+    else{btn.textContent=e.date<now?'Reorganizar pendência':'Ver sessão programada';btn.onclick=()=>{if(e.date<now)runReflow(true);chooseDate(e.date<now?todayKey():e.date);go('agenda')}}
+   }
+  }
+  $('seqRing').style.setProperty('--seq-progress',Math.min(100,Math.round(answered/Math.max(goal,1)*100)));
+  $('seqRing').setAttribute('aria-valuemax',goal);$('seqRing').setAttribute('aria-valuenow',answered);
+  set('seqAnswered',answered);set('seqGoal','de '+goal);$('generation').querySelector('.seq-ring-label').textContent=q.mode==='review'?'Questões revisadas':'Questões respondidas';
+  let done=all.filter(x=>actualRemaining(x)===0).slice(-3),pending=q.pending.filter(x=>!e||taskKey(x)!==taskKey(e)),shown=[...done,...(e?[e]:[]),...pending.slice(0,8)];
+  let out=$('seqRows');out.replaceChildren();
+  if(!shown.length)out.textContent='Nenhuma sessão cadastrada.';
+  for(let r of shown){
+   let finished=actualRemaining(r)===0,current=!!e&&taskKey(r)===taskKey(e),n=seqAnswered(r),g=seqGoal(r),state=finished?'Concluído':current?(q.mode==='review'?'Revisão exigida':q.mode==='blocked'?'Pré-requisito':sequenceWorking?'Gerando':r.date<now?'Atrasado':sequenceInfo(r).need?'Em preparação':'Pronto para estudo'):'Bloqueado';
+   let row=document.createElement('div');row.className='seq-row '+(finished?'done':current?'current':'');
+   row.innerHTML='<span class="seq-icon" aria-hidden="true">'+(finished?'✓':current?'▶':'🔒')+'</span><div><b>'+esc(r.topic)+'</b><small>'+esc(r.subject+' · '+taskLevel(r)+' · '+dateShort(seqDate(r)))+'</small></div><div><span class="seq-progress-number">'+n+'/'+g+'</span><div class="seq-bar"><i style="width:'+Math.min(100,n/g*100)+'%"></i></div></div><span class="seq-label'+(current&&(q.mode!=='study'||seqDate(r)<now)?' warn':'')+'">'+esc(state)+'</span>';
+   out.append(row);
+  }
+  set('seqMore',all.length>shown.length?'Exibindo '+shown.length+' de '+all.length+' blocos. Consulte a agenda para ver os demais.':'');
+  maybeAutoPrepare();
+ }
+ async function generateSequence(){
+  if(sequenceWorking||directBusy||!sequenceDBLoaded||scheduled||reviewRun)return;
+  let q=sequenceSnapshot(),e=q.entry;
+  if(!e||q.mode!=='study'){sequenceNotice=sequenceRejectText();return renderSequence()}
+  const l=taskLevel(e);
+  if(!generationNeed(e.subject,e.topic,l))return renderSequence();
+  if(!auditEnabled()&&!seedFor(e.subject,e.topic,l)?.curated){
+   sequenceNotice='Conecte o gerador de IA uma única vez em Configurações ou importe um pacote. Sua pendência continua selecionada.';
+   go('settings');$('auditToken').scrollIntoView({block:'center'});return
+  }
+  sequenceAutoAttempt=todayKey()+'|'+taskKey(e);write(sequenceAutoAttemptKey,sequenceAutoAttempt);
+  sequenceWorking=true;sequenceNotice='';renderSequence();
+  try{
+   chooseDate(e.date);
+   let n=await prepareDirect(e.subject,e.topic,l);
+   let left=generationNeed(e.subject,e.topic,l);
+   sequenceNotice=n+' questões recebidas'+(left?' · ainda faltam '+left+'. Continue neste mesmo assunto.':'. Bloco pronto para estudar.');
+  }catch(err){
+   sequenceNotice=(err?.message||'Não foi possível preparar as questões.')+' O assunto permanece pendente e as questões já salvas foram preservadas.';
+  }finally{sequenceWorking=false;refresh();renderSequence()}
+ }
+ const sequenceFinish=finishAgendaStudy;
+ finishAgendaStudy=function(){let e=scheduled,rev=!!reviewRun,completed=e&&!rev&&actualRemaining(e)===0;let r=sequenceFinish();if($('seqAuto').checked&&(completed||rev)){sequenceNotice='';go('generation')}return r};
+ const sequenceBaseStart=startAgendaStudy;
+ async function openSequenceStudy(partial=false){
+  await simpleDBReady;
+  let q=sequenceSnapshot(),e=q.entry;
+  if(!e||q.mode!=='study'){sequenceNotice=sequenceRejectText();return renderSequence()}
+  let a=sequenceInfo(e);
+  if(e.date!==todayKey()){chooseDate(e.date);go('agenda');showAgendaMessage('A sessão está programada para '+labelDate(e.date)+'.');return}
+  if(a.need&&!partial){go('generation');return}
+  if(!a.available){go('generation');return}
+  if(e.done&&requiresWork(e)){e.done=false;e.external=false;persistAgenda()}
+  chooseDate(e.date);return sequenceBaseStart(e)
+ }
+ startAgendaStudy=async function(e){
+  if(!e)return;
+  await simpleDBReady;
+  if(e.archived||e.cancelled||!requiresWork(e))return sequenceBaseStart(e);
+  if(!sequenceAllows(e.subject,e.topic,taskLevel(e))){sequenceNotice=sequenceRejectText();go('generation');return}
+  if(e.date!==todayKey())return sequenceBaseStart(e);
+  if(sequenceInfo(e).need){sequenceNotice='';go('generation');return}
+  return openSequenceStudy(false)
+ };
+ // All former automatic preparation actions select exactly the same current block.
+ const openSequence=()=>{sequenceNotice='';go('generation')};
+ $('generateToday').onclick=openSequence;$('aiLoadMonth').onclick=openSequence;
+ $('generateDirect').onclick=async()=>{if(!sequenceAllows(aiS.value,aiT.value,aiL.value)){ $('aiStatus').textContent=sequenceRejectText();return }go('generation');await generateSequence()};
+ // Prevent requests for later topics through the legacy prompt export.
+ auditNextPackage=async function(){let q=sequenceSnapshot(),e=q.entry;if(!e||q.mode!=='study')throw Error(sequenceRejectText());return auditPackageGroup(e.subject,e.topic,taskLevel(e))};
+ // The bulk archive importer is intentionally preserved: receiving files does not generate
+ // questions or mark an agenda task complete.
+ renderReadiness=function(){
+  let q=sequenceSnapshot(),out=$('aiReadyRows');out.replaceChildren();
+  $('aiReadySummary').textContent=q.entry?'Próximo bloco obrigatório: '+q.entry.subject+' · '+q.entry.topic+' · '+taskLevel(q.entry):q.rows.length?'Todos os blocos programados foram concluídos.':'Gere a agenda para iniciar a sequência.';
+  if(q.entry){let box=document.createElement('div');box.className='ai-ready-row';box.innerHTML='<b>'+esc(q.entry.topic)+'</b><span>'+esc(q.entry.subject+' · '+taskLevel(q.entry))+'</span><p class="ai-state">'+esc(q.mode==='study'?readiness(q.entry.subject,q.entry.topic,taskLevel(q.entry)).remaining+' questões ainda não respondidas':q.reason||'Pré-requisito pendente')+'</p>';out.append(box)}
+ };
+ const sequenceSummary=drawAgendaSummary;
+ drawAgendaSummary=function(){let result=sequenceSummary();if(answeringFast)return result;let b=$('home').querySelector('.hero button');if(b){b.textContent='✦ Continuar minha sequência';b.onclick=openSequence;b.removeAttribute('data-go')}return result};
+ const sequenceRefresh=refresh;
+ refresh=function(){let r=sequenceRefresh();if(!answeringFast&&$('generation').classList.contains('active'))renderSequence();return r};
+ const sequenceGo=go;
+ go=function(k){let r=sequenceGo(k);if(k==='generation')renderSequence();return r};
+ simpleDBReady.then(()=>{sequenceDBLoaded=true;reconcileSequenceCompletions();renderSequence()});
+ reconcileSequenceCompletions();
+}
+
 simpleDBReady.then(()=>refresh());
 
 syncAiScope();
