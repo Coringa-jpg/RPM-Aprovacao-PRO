@@ -85,7 +85,7 @@ function config(){pref.days=[...$('planDays').querySelectorAll('input:checked')]
 function changeMonthControls(){let key=monthID();if(key===displayedMonth)return;saveMonth();let prev=pref;displayedMonth=key;pref=normalizePref(monthPrefs[key]||{...defaultPref(),days:prev.days,review:prev.review,minutes:prev.minutes,time:prev.time,perDay:prev.perDay});renderMonthControls()}
 $('planSearch').oninput=renderChoices;for(let id of ['planMinutes','planTime','planPerDay','planReviewDay'])$(id).onchange=()=>{config();renderWeekdayChoices();renderSelection();drawAgenda()};
 function scopedTopics(d,p){let target=p?.targets?.[d.name];if(!Array.isArray(target)||!target.length)return d.topics;let indices=target.map(n=>d.topics.findIndex(t=>t.n===n)).filter(i=>i>=0);return indices.length?d.topics.slice(0,Math.max(...indices)+1):d.topics}
-function nextTopic(d,entries=agendaEntries,p=pref){let topics=scopedTopics(d,p);for(let l of L){for(let t of topics){let m=mastery(d.name,t.label,l);if(m.n>=15)continue;if(L.indexOf(l)>L.indexOf(unlocked(d.name,t.label)))continue;if(entries.some(e=>!e.archived&&topicKey(e.subject,e.topic)===topicKey(d.name,t.label)&&(!e.done||e.external)&&resolveLevel(e)===l))continue;return {t,l}}}return null}
+function nextTopic(d,entries=agendaEntries,p=pref){let topics=scopedTopics(d,p);for(let l of (p.tjInitialOnly?['Fácil']:L)){for(let t of topics){let m=mastery(d.name,t.label,l);if(m.n>=15)continue;if(L.indexOf(l)>L.indexOf(unlocked(d.name,t.label)))continue;if(entries.some(e=>!e.archived&&topicKey(e.subject,e.topic)===topicKey(d.name,t.label)&&(!e.done||e.external)&&resolveLevel(e)===l))continue;return {t,l}}}return null}
 function planDates(one){if(one)return [chosen];let dates=[],d=new Date(month.getFullYear(),month.getMonth(),1);while(d.getMonth()===month.getMonth()){let k=dateKey(d);if(k>=todayKey()&&pref.days.includes(d.getDay())&&d.getDay()!==pref.review)dates.push(k);d.setDate(d.getDate()+1)}return dates}
 function orderedSubjects(k,ordinal,p){let fixed=(p.weekdays[fromKey(k).getDay()]||[]).filter(n=>p.subjects.includes(n));if(fixed.length)return fixed.slice(0,p.perDay);let all=p.subjects,n=all.length;if(!n)return [];let offset=(ordinal*p.perDay)%n;return [...all.slice(offset),...all.slice(0,offset)]}
 function slotTime(entries,k,p){let [h,m]=p.time.split(':').map(Number),at=h*60+m;let intervals=entries.filter(e=>e.date===k).map(e=>{let [h,m]=e.time.split(':').map(Number);let start=h*60+m;return [start,start+Number(e.minutes)+5]}).sort((a,b)=>a[0]-b[0]);for(let [a,b] of intervals){if(at+p.minutes+5<=a)break;if(at<b&&at+p.minutes+5>a)at=b}return at+p.minutes<=1440?String(Math.floor(at/60)).padStart(2,'0')+':'+String(at%60).padStart(2,'0'):null}
@@ -179,7 +179,7 @@ entryHTML=function(e,compact=false){
 document.addEventListener('click',ev=>{let b=ev.target.closest('[data-agenda-action]');if(!b)return;let e=agendaEntries.find(x=>x.id===b.dataset.id);if(!e)return;let a=b.dataset.agendaAction;if((e.archived||e.date<todayKey())&&a!=='start'){ev.stopImmediatePropagation();showAgendaMessage('O histórico de estudos não pode ser alterado.');return}if(a==='done'&&qcDisc(e.subject)&&actualRemaining(e)>0){ev.stopImmediatePropagation();showAgendaMessage('Conclua as questões pendentes para avançar. Não é possível marcar este tópico como estudado manualmente.');return}},true);
 const prevDraw=drawAgenda;
 drawAgenda=function(){prevDraw();for(let b of $('agendaGrid').querySelectorAll('[data-date]')){let m=dayScore(b.dataset.date);if(m.medal==='gold')b.classList.add('day-all-green')} };
-function renderTrail(){let select=$('trailSubject');if(!select.value&&pref.subjects.length)select.value=pref.subjects[0];let d=qcDisc(select.value)||qcCatalog[0];if(!d)return;let l=$('trailLevel').value||'Fácil',search=norm($('trailSearch').value),state=$('trailState').value,all=d.topics.map(t=>({t,m:mastery(d.name,t.label,l)})),first=all.findIndex(x=>x.m.n<15),total=all.length*15,done=all.reduce((n,x)=>n+x.m.n,0),completed=all.filter(x=>x.m.n>=15).length;
+function renderTrail(){let select=$('trailSubject');if(!select.value&&pref.subjects.length)select.value=pref.subjects[0];let d=qcDisc(select.value)||qcCatalog[0];if(!d)return;let l=$('trailLevel').value||'Fácil',search=norm($('trailSearch').value),state=$('trailState').value,all=(pref.tjProfile?scopedTopics(d,pref):d.topics).map(t=>({t,m:mastery(d.name,t.label,l)})),first=all.findIndex(x=>x.m.n<15),total=all.length*15,done=all.reduce((n,x)=>n+x.m.n,0),completed=all.filter(x=>x.m.n>=15).length;
  $('trailSummary').innerHTML='<b>'+esc(d.name)+'</b><div class="row"><span>'+completed+'/'+all.length+' tópicos concluídos</span><b>'+Math.round(done/(total||1)*100)+'%</b></div><div class="bar"><i style="width:'+Math.min(100,done/(total||1)*100)+'%"></i></div><p class="muted">'+done+' questões respondidas · '+esc(l)+'</p>';
  let out=$('trailRows');out.replaceChildren();let shown=0;for(let i=0;i<all.length;i++){let {t,m}=all[i],can=L.indexOf(l)<=L.indexOf(unlocked(d.name,t.label)),kind=m.n>=15?'complete':i===first&&can?'current':'locked';if(search&&!norm(t.n+' '+t.label).includes(search)||state!=='all'&&state!==kind)continue;let card=document.createElement('div');card.className='trail-node trail-'+kind;let icon=kind==='complete'?'✓':kind==='current'?'▶':'🔒';card.innerHTML='<span class="trail-dot">'+icon+'</span><div class="trail-body"><b>'+esc(t.n+' · '+t.label)+'</b><div class="row"><small>'+m.n+'/15 questões · '+(kind==='complete'?'Concluído':kind==='current'?'Próximo tópico':'Bloqueado')+'</small><b>'+Math.round(m.n/15*100)+'%</b></div><div class="bar"><i style="width:'+Math.min(100,m.n/15*100)+'%"></i></div><small class="muted">'+(m.pass?'Revisão aprovada':m.n>=15?'Revisão pendente ou aproveitamento insuficiente':m.n>0?'Em andamento':'Aguardando sequência')+'</small></div>';if(kind==='current'){let e=agendaEntries.filter(e=>activeEntry(e)&&topicKey(e.subject,e.topic)===topicKey(d.name,t.label)&&taskLevel(e)===l&&requiresWork(e)).sort((a,b)=>a.date.localeCompare(b.date))[0];if(e){let button=document.createElement('button');button.className='btn';button.textContent='Ver sessão';button.onclick=()=>{chooseDate(e.date);go('agenda')};card.querySelector('.trail-body').append(button)}}out.append(card);shown++}if(!shown)out.textContent='Nenhum tópico corresponde ao filtro.'}
 $('trailSubject').replaceChildren(...qcCatalog.map(d=>new Option(d.name,d.name)));$('trailSubject').value=pref.subjects[0]||qcCatalog[0]?.name||'';for(let id of ['trailSubject','trailLevel','trailState'])$(id).onchange=renderTrail;$('trailSearch').oninput=renderTrail;
@@ -941,6 +941,59 @@ $('summarySubject').onchange=()=>{summaryFilters(true);renderSummary()};for(let 
 
 
 /* Central de questões — uma fila, sem saltos de assunto ou nível. */
+/* TJ starter: built-in question bank and an opt-in, non-destructive agenda profile. */
+if(window.RPM_TJ_PRESET?.version===1&&$('tjPresetApply')){
+ const tj=window.RPM_TJ_PRESET, tjNames=tj.disciplines.map(x=>x.subject);
+ const tjTopics=new Map(tj.disciplines.map(x=>[x.subject,new Set(x.topics.map(t=>String(t.number)))]));
+ const isTJTopic=(d,t)=>!!d&&!!t&&!!tjTopics.get(d.name)?.has(String(t.n));
+ const tjKeyed=new Map();
+ for(const q of tj.questions){if(!aiShape(q))continue;let key=topicKey(q.subject,q.topic)+'|'+q.level;if(!tjKeyed.has(key))tjKeyed.set(key,[]);tjKeyed.get(key).push(q)}
+ const bankBeforeTJ=bankFor,indexBeforeTJ=bankIndex;
+ bankFor=function(e,l){const base=bankBeforeTJ(e,l),m=new Map(base.map(q=>[qKey(e.subject,e.topic,l,q),q]));for(const t of tjKeyed.get(topicKey(e.subject,e.topic)+'|'+l)||[]){let key=candidateKey(t);if(!m.has(key))m.set(key,rowQ(t))}return [...m.values()]};
+ bankIndex=function(){const m=new Map(indexBeforeTJ().map(x=>[x.key,x]));for(const q of tj.questions){let key=candidateKey(q);if(!m.has(key))m.set(key,{subject:q.subject,topic:q.topic,level:q.level,key,kind:'ai'})}return [...m.values()]};
+ const priorTJScope=scopedTopics;
+ scopedTopics=function(d,p){return p?.tjProfile&&tjTopics.has(d.name)?d.topics.filter(t=>isTJTopic(d,t)):priorTJScope(d,p)};
+ const priorTJPrereq=prerequisite;
+ prerequisite=function(e){if(!e.tjPreset)return priorTJPrereq(e);let d=qcDisc(e.subject),topics=d?.topics.filter(t=>isTJTopic(d,t))||[],i=topics.findIndex(t=>topicKey(d.name,t.label)===topicKey(e.subject,e.topic));if(i<0)return priorTJPrereq(e);return topics.slice(0,i).find(t=>mastery(d.name,t.label,taskLevel(e)).n<15)||null};
+ const priorTJAuth=monthAuthorized;
+ monthAuthorized=function(s,t,l){return priorTJAuth(s,t,l)||agendaEntries.some(e=>e.tjPreset&&activeEntry(e)&&e.date.startsWith(monthID())&&requiresWork(e)&&taskKey(e)===topicKey(s,t)+'|'+l)};
+ const priorTJMake=makeSchedule;
+ makeSchedule=function(dates,entries,p){let r=priorTJMake(dates,entries,p);if(p.tjProfile)for(const e of r.made){let d=qcDisc(e.subject),t=d?.topics.find(t=>String(t.n)===String(e.topicNumber));if(isTJTopic(d,t))e.tjPreset=true}return r};
+ function tjStatus(){
+  let count=tj.questions.length,topics=tj.disciplines.reduce((n,d)=>n+d.topics.length,0);
+  $('tjPresetStatus').textContent=pref.tjProfile?'Trilha TJ ativa neste mês · '+topics+' assuntos · '+count+' questões fáceis incorporadas.':'Acervo TJ já disponível · '+topics+' assuntos · '+count+' questões fáceis incorporadas.';
+  $('tjPresetApply').textContent=pref.tjProfile?'Completar agenda TJ':'Usar trilha Tribunais de Justiça';
+  $('tjPresetFull').hidden=!pref.tjProfile;
+  if($('tjPriorityOptions'))$('tjPriorityOptions').hidden=!!pref.tjProfile;
+ }
+ const priorTJControls=renderMonthControls;
+ renderMonthControls=function(){priorTJControls();tjStatus()};
+ function applyTJ(initial=false){
+  if(!initial)config();
+  pref.tjProfile=true;pref.subjects=tjNames.slice();
+  if(!pref.days.some(d=>d!==pref.review)){pref.days=[1,2,3,4,5,6];pref.review=0}
+  for(const k of Object.keys(pref.weekdays))pref.weekdays[k]=(pref.weekdays[k]||[]).filter(n=>tjNames.includes(n));
+  // Initial pass: no higher-level blocks; preserve existing sessions and all responses.
+  let start=fromKey([todayKey(),displayedMonth+'-01'].sort().at(-1)),dates=[];
+  for(let i=0;i<180;i++,start.setDate(start.getDate()+1))if(pref.days.includes(start.getDay())&&start.getDay()!==pref.review)dates.push(dateKey(start));
+  let p={...pref,tjInitialOnly:true};
+  let result=makeSchedule(dates,agendaEntries.filter(activeEntry),p);
+  agendaEntries=agendaEntries.concat(result.made);
+  saveMonth();
+  for(let e of result.made){let k=e.date.slice(0,7);if(!monthPrefs[k]||!monthPrefs[k].subjects?.length){monthPrefs[k]=JSON.parse(JSON.stringify(pref));monthPrefs[k].tjProfile=true}}
+  write(monthPrefsKey,monthPrefs);persistAgenda();
+  renderMonthControls();refresh();
+  let planned=tj.disciplines.reduce((n,d)=>n+d.topics.filter(t=>mastery(d.subject,t.label,'Fácil').n>=15||agendaEntries.some(e=>activeEntry(e)&&taskKey(e)===topicKey(d.subject,t.label)+'|Fácil')).length,0);
+  $('planStatus').textContent=result.made.length+' sessões TJ acrescentadas · '+planned+'/42 assuntos fáceis já programados ou concluídos. Agenda anterior e respostas preservadas. Os 10 exercícios iniciais já estão no acervo.';
+ }
+ $('tjPresetApply').onclick=()=>applyTJ();
+ $('tjPresetFull').onclick=()=>{pref.tjProfile=false;saveMonth();renderMonthControls();refresh();$('planStatus').textContent='Catálogo completo autorizado para novos planejamentos. Sessões TJ existentes preservadas.'};
+ $('tjPresetSubjects').replaceChildren(...tj.disciplines.map(d=>{let r=document.createElement('details');r.className='tj-discipline';let s=document.createElement('summary');s.textContent=d.subject+' · '+d.topics.length*10+' questões';let list=document.createElement('ul');for(const t of d.topics){let li=document.createElement('li');li.textContent=t.label+' — 10 fáceis';list.append(li)}r.append(s,list);return r}));
+ tjStatus();
+ // A user's first-ever agenda is ready to use. Never overwrite an established plan.
+ if(!agendaEntries.length&&!journal.length&&Object.values(monthPrefs).every(p=>!p.subjects?.length))queueMicrotask(()=>applyTJ(true));
+}
+
 if($('generation')){
  const seqDate=e=>e.carriedFrom||e.date;
  const seqCompare=(a,b)=>seqDate(a).localeCompare(seqDate(b))||String(a.time||'').localeCompare(String(b.time||''))||String(a.date).localeCompare(String(b.date));
@@ -1104,7 +1157,8 @@ if($('generation')){
    }else if(need>0){
     set('seqDescription',n+' de '+g+' respondidas · '+available+' inéditas disponíveis · faltam gerar '+need+'.');
     btn.textContent='✦ Gerar '+need+' '+(need===1?'questão faltante':'questões faltantes');btn.onclick=generateSequence;
-    if(available&&e.date===now)secondaryAction('Estudar as disponíveis',()=>openSequenceStudy(true));
+    if(available&&e.date===now&&e.tjPreset){btn.textContent='▶ Estudar '+Math.min(available,g-n)+' disponíveis';btn.onclick=()=>openSequenceStudy(true);secondaryAction('✦ Gerar '+need+' faltantes',generateSequence)}
+    else if(available&&e.date===now)secondaryAction('Estudar as disponíveis',()=>openSequenceStudy(true));
     else secondaryAction('Importar pacote',()=>go('library'));
    }else{
     set('seqDescription',n+' de '+g+' respondidas. As '+Math.max(0,g-n)+' restantes já estão disponíveis.');
