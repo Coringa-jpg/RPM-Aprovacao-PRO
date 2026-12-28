@@ -197,7 +197,7 @@ const labLevelKey='rpmNeoLabLevel';
 let labLevel=read(labLevelKey,'Fácil');if(!L.includes(labLevel))labLevel='Fácil';
 const labSelector=document.createElement('select');labSelector.id='labLevel';labSelector.setAttribute('aria-label','Nível dos tubos');for(let l of L)labSelector.append(new Option(l,l));labSelector.value=labLevel;labSelector.style.fontSize='12px';$('labPanel').querySelector('.row').append(labSelector);
 labSelector.onchange=()=>{labLevel=labSelector.value;write(labLevelKey,labLevel);renderLab()};
-function labStats(d,l){let a=d.topics.map(t=>mastery(d.name,t.label,l));let completed=a.filter(x=>x.n>=15).length,total=a.length,questions=a.reduce((n,x)=>n+x.n,0);return {completed,total,questions,percent:total?completed/total*100:0}}
+function labStats(d,l){let a=(pref.tjProfile?scopedTopics(d,pref):d.topics).map(t=>mastery(d.name,t.label,l));let completed=a.filter(x=>x.n>=15).length,total=a.length,questions=a.reduce((n,x)=>n+x.n,0);return {completed,total,questions,percent:total?completed/total*100:0}}
 function renderLab(){
  const box=$('labTubes'),names=[...new Set(pref.subjects||[])];box.replaceChildren();
  $('labMonth').textContent=month.toLocaleDateString('pt-BR',{month:'long',year:'numeric'})+' · '+labLevel+' · tópicos concluídos';
